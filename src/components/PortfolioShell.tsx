@@ -70,7 +70,7 @@ export default function PortfolioShell() {
       </div>
       <div className="pointer-events-none fixed inset-0 z-0 portfolio-bg-vignette" />
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {!opened && <FolderIntro key="intro" onOpened={() => setOpened(true)} />}
       </AnimatePresence>
 
@@ -78,8 +78,8 @@ export default function PortfolioShell() {
       <motion.section
         className="relative z-10 mx-auto flex min-h-screen max-w-5xl flex-col justify-between px-6 py-12 sm:px-10"
         initial={false}
-        animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 18 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 12 }}
+        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
       >
         <header className="flex items-center justify-between border-b border-white/10 pb-6">
           <div className="flex items-center gap-2.5 text-sm font-medium tracking-tight text-zinc-100">

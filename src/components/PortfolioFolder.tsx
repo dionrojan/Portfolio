@@ -22,10 +22,6 @@ const HALF_W = FOLDER_WIDTH / 2;
 const BACK_HEIGHT = 3.08;
 const FRONT_HEIGHT = 2.48;
 
-/**
- * Normalizes ExtrudeGeometry UVs onto [0, 1] x [0, 1] based on bounding width & height
- * so our high-DPI canvas typography maps cleanly onto the front face.
- */
 function normalizeShapeUVs(
   geometry: THREE.ExtrudeGeometry,
   width: number,
@@ -41,27 +37,18 @@ function normalizeShapeUVs(
   uv.needsUpdate = true;
 }
 
-/**
- * Builds the taller back plate silhouette with a rounded top-right tab.
- * Origin at bottom-center (y = 0).
- */
 function createBackPlateGeometry(): THREE.ExtrudeGeometry {
   const s = new THREE.Shape();
   const r = 0.19;
   const mainY = 2.68;
   const tabY = BACK_HEIGHT;
 
-  // Bottom-left → bottom-right
   s.moveTo(-HALF_W, 0);
   s.lineTo(HALF_W, 0);
-  // Right edge up to tab
   s.lineTo(HALF_W, tabY - r);
   s.quadraticCurveTo(HALF_W, tabY, HALF_W - r, tabY);
-  // Tab top edge
   s.lineTo(0.86, tabY);
-  // Smooth S-curve down from tab to main left top edge
   s.bezierCurveTo(0.68, tabY, 0.64, mainY, 0.44, mainY);
-  // Main top edge to top-left corner
   s.lineTo(-HALF_W + r, mainY);
   s.quadraticCurveTo(-HALF_W, mainY, -HALF_W, mainY - r);
   s.lineTo(-HALF_W, 0);
@@ -78,27 +65,23 @@ function createBackPlateGeometry(): THREE.ExtrudeGeometry {
   return geo;
 }
 
-/**
- * Builds the shorter front cover silhouette with a rounded center-right tab.
- * Origin at bottom-center (y = 0) so rotating around X hinges it open smoothly.
- */
 function createFrontCoverGeometry(): THREE.ExtrudeGeometry {
   const r = 0.18;
   const mainY = 2.04;
   const tabY = FRONT_HEIGHT;
 
-  const fixed = new THREE.Shape();
-  fixed.moveTo(-HALF_W, 0);
-  fixed.lineTo(HALF_W, 0);
-  fixed.lineTo(HALF_W, tabY - r);
-  fixed.quadraticCurveTo(HALF_W, tabY, HALF_W - r, tabY);
-  fixed.lineTo(0.05, tabY);
-  fixed.bezierCurveTo(-0.14, tabY, -0.18, mainY, -0.38, mainY);
-  fixed.lineTo(-HALF_W + r, mainY);
-  fixed.quadraticCurveTo(-HALF_W, mainY, -HALF_W, mainY - r);
-  fixed.lineTo(-HALF_W, 0);
+  const s = new THREE.Shape();
+  s.moveTo(-HALF_W, 0);
+  s.lineTo(HALF_W, 0);
+  s.lineTo(HALF_W, tabY - r);
+  s.quadraticCurveTo(HALF_W, tabY, HALF_W - r, tabY);
+  s.lineTo(0.05, tabY);
+  s.bezierCurveTo(-0.14, tabY, -0.18, mainY, -0.38, mainY);
+  s.lineTo(-HALF_W + r, mainY);
+  s.quadraticCurveTo(-HALF_W, mainY, -HALF_W, mainY - r);
+  s.lineTo(-HALF_W, 0);
 
-  const geo = new THREE.ExtrudeGeometry(fixed, {
+  const geo = new THREE.ExtrudeGeometry(s, {
     depth: 0.048,
     bevelEnabled: true,
     bevelThickness: 0.016,
@@ -110,6 +93,14 @@ function createFrontCoverGeometry(): THREE.ExtrudeGeometry {
   return geo;
 }
 
+function easeOutCubic(x: number): number {
+  return 1 - Math.pow(1 - x, 3);
+}
+
+function easeInOutCubic(x: number): number {
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
 export default function PortfolioFolder({
   isOpening,
   onOpenRequest,
@@ -117,14 +108,13 @@ export default function PortfolioFolder({
 }: PortfolioFolderProps) {
   const rootRef = useRef<THREE.Group>(null);
   const frontPivotRef = useRef<THREE.Group>(null);
-  const sheetRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const sheetRef = useRef<THREE.Mesh>(null);
   const openProgress = useRef(0);
   const hasCompleted = useRef(false);
   const [hovered, setHovered] = useState(false);
 
   const { viewport, camera } = useThree();
 
-  // Scale gracefully on narrow/mobile viewports
   const baseScale = useMemo(() => {
     const fitWidth = (viewport.width * 0.78) / FOLDER_WIDTH;
     const fitHeight = (viewport.height * 0.68) / BACK_HEIGHT;
@@ -136,7 +126,7 @@ export default function PortfolioFolder({
     frontGeo,
     backTexture,
     frontTexture,
-    sheetTextures,
+    sheetTexture,
     sheetGeo,
   } = useMemo(() => {
     return {
@@ -144,14 +134,11 @@ export default function PortfolioFolder({
       frontGeo: createFrontCoverGeometry(),
       backTexture: createBackPlateTexture(),
       frontTexture: createFrontCoverTexture(),
-      sheetTextures: FOLDER_CONTENT.innerLabels.map((label, i) =>
-        createSheetTexture(label, i)
-      ),
-      sheetGeo: new THREE.BoxGeometry(FOLDER_WIDTH - 0.34, 1.98, 0.012),
+      sheetTexture: createSheetTexture(FOLDER_CONTENT.sheetLabel, 0),
+      sheetGeo: new THREE.BoxGeometry(FOLDER_WIDTH - 0.3, 2.08, 0.014),
     };
   }, []);
 
-  // Clean up GPU geometries & textures on unmount
   useEffect(() => {
     return () => {
       backGeo.dispose();
@@ -159,11 +146,10 @@ export default function PortfolioFolder({
       sheetGeo.dispose();
       backTexture.dispose();
       frontTexture.dispose();
-      sheetTextures.forEach((t) => t.dispose());
+      sheetTexture.dispose();
     };
-  }, [backGeo, frontGeo, sheetGeo, backTexture, frontTexture, sheetTextures]);
+  }, [backGeo, frontGeo, sheetGeo, backTexture, frontTexture, sheetTexture]);
 
-  // Pointer cursor feedback when hovering the 3D folder
   useEffect(() => {
     document.body.style.cursor = hovered && !isOpening ? "pointer" : "auto";
     return () => {
@@ -172,137 +158,116 @@ export default function PortfolioFolder({
   }, [hovered, isOpening]);
 
   useFrame((state, rawDelta) => {
-    const delta = Math.min(rawDelta, 0.05);
+    const delta = Math.min(rawDelta, 0.033);
     const t = state.clock.getElapsedTime();
 
+    if (isOpening) {
+      // Single deterministic timeline (~0.85s) so opening feels crisp & lag-free
+      openProgress.current = Math.min(1, openProgress.current + delta * 1.18);
+      const p = openProgress.current;
+      const eased = easeOutCubic(p);
+      const liftEased = easeInOutCubic(Math.min(1, p * 1.05));
+
+      if (rootRef.current) {
+        rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, 0, 1 - Math.exp(-delta * 10));
+        rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, 0, 1 - Math.exp(-delta * 10));
+        rootRef.current.rotation.z = THREE.MathUtils.lerp(rootRef.current.rotation.z, 0, 1 - Math.exp(-delta * 10));
+        rootRef.current.position.y = THREE.MathUtils.lerp(
+          rootRef.current.position.y,
+          -BACK_HEIGHT * 0.48 * baseScale,
+          1 - Math.exp(-delta * 10)
+        );
+        rootRef.current.scale.setScalar(baseScale);
+      }
+
+      // Front cover swings cleanly open
+      if (frontPivotRef.current) {
+        frontPivotRef.current.rotation.x = THREE.MathUtils.lerp(0.2, 1.85, eased);
+      }
+
+      // Single sheet rises smoothly straight up & forward toward the viewer
+      if (sheetRef.current) {
+        sheetRef.current.position.y = THREE.MathUtils.lerp(1.36, 2.15, liftEased);
+        sheetRef.current.position.z = THREE.MathUtils.lerp(0.04, 1.35, liftEased);
+        sheetRef.current.rotation.z = THREE.MathUtils.lerp(sheetRef.current.rotation.z, 0, 1 - Math.exp(-delta * 12));
+        const sheetScale = THREE.MathUtils.lerp(1, 1.38, liftEased);
+        sheetRef.current.scale.set(sheetScale, sheetScale, 1);
+      }
+
+      // Camera glides smoothly into the single rising sheet
+      camera.position.z = THREE.MathUtils.lerp(6.8, 3.85, liftEased);
+      camera.position.y = THREE.MathUtils.lerp(0.1, 0.42, liftEased);
+
+      if (p >= 0.78 && !hasCompleted.current) {
+        hasCompleted.current = true;
+        onOpenComplete();
+      }
+      return;
+    }
+
+    // Idle & hover state
+    openProgress.current = 0;
+
     if (rootRef.current) {
-      // Gentle idle floating motion
       const floatY = Math.sin(t * 1.15) * 0.055;
       const targetY = -BACK_HEIGHT * 0.48 * baseScale + floatY;
-
-      // Cursor tilt reactivity (clamped & damped)
-      const pointerX = isOpening ? 0 : state.pointer.x;
-      const pointerY = isOpening ? 0 : state.pointer.y;
+      const pointerX = state.pointer.x;
+      const pointerY = state.pointer.y;
 
       const targetRotY = pointerX * 0.28 + Math.sin(t * 0.45) * 0.025;
-      const targetRotX = -pointerY * 0.16 + (hovered && !isOpening ? -0.04 : 0);
+      const targetRotX = -pointerY * 0.16 + (hovered ? -0.04 : 0);
       const targetRotZ = -pointerX * 0.025;
+      const damp = 1 - Math.exp(-delta * 7);
 
-      rootRef.current.position.y = THREE.MathUtils.lerp(
-        rootRef.current.position.y,
-        targetY,
-        1 - Math.exp(-delta * 6)
-      );
-      rootRef.current.rotation.y = THREE.MathUtils.lerp(
-        rootRef.current.rotation.y,
-        targetRotY,
-        1 - Math.exp(-delta * 6)
-      );
-      rootRef.current.rotation.x = THREE.MathUtils.lerp(
-        rootRef.current.rotation.x,
-        targetRotX,
-        1 - Math.exp(-delta * 6)
-      );
-      rootRef.current.rotation.z = THREE.MathUtils.lerp(
-        rootRef.current.rotation.z,
-        targetRotZ,
-        1 - Math.exp(-delta * 6)
-      );
+      rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, targetY, damp);
+      rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, targetRotY, damp);
+      rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, targetRotX, damp);
+      rootRef.current.rotation.z = THREE.MathUtils.lerp(rootRef.current.rotation.z, targetRotZ, damp);
 
-      // Slight scale lift on hover
-      const hoverBoost = hovered && !isOpening ? 1.03 : 1;
       const nextScale = THREE.MathUtils.lerp(
         rootRef.current.scale.x,
-        baseScale * hoverBoost,
-        1 - Math.exp(-delta * 7)
+        baseScale * (hovered ? 1.03 : 1),
+        damp
       );
       rootRef.current.scale.setScalar(nextScale);
     }
 
-    // Opening timeline progression
-    if (isOpening) {
-      openProgress.current = Math.min(1, openProgress.current + delta * 0.95);
-      const p = openProgress.current;
-      // Smooth ease-out-cubic
-      const eased = 1 - Math.pow(1 - p, 3);
-
-      // Camera glides subtly into the folder as it opens
-      camera.position.z = THREE.MathUtils.lerp(6.8, 4.35, eased);
-      camera.position.y = THREE.MathUtils.lerp(0.1, 0.35, eased);
-
-      if (p >= 0.88 && !hasCompleted.current) {
-        hasCompleted.current = true;
-        onOpenComplete();
-      }
-    } else {
-      openProgress.current = Math.max(0, openProgress.current - delta * 2.2);
-      camera.position.z = THREE.MathUtils.lerp(
-        camera.position.z,
-        6.8,
-        1 - Math.exp(-delta * 5)
-      );
-      camera.position.y = THREE.MathUtils.lerp(
-        camera.position.y,
-        0.1,
-        1 - Math.exp(-delta * 5)
-      );
-    }
-
-    // Front cover hinges forward on hover (peek) and swings open on click
     if (frontPivotRef.current) {
-      const targetAngle = isOpening
-        ? 1.65
-        : hovered
-          ? 0.24
-          : 0.03;
       frontPivotRef.current.rotation.x = THREE.MathUtils.lerp(
         frontPivotRef.current.rotation.x,
-        targetAngle,
-        1 - Math.exp(-delta * (isOpening ? 5.2 : 7))
+        hovered ? 0.22 : 0.03,
+        1 - Math.exp(-delta * 8)
       );
     }
 
-    // Inner dossier sheets lift & fan slightly on hover, glide out when opened
-    sheetRefs.current.forEach((mesh, i) => {
-      if (!mesh) return;
-      const baseY = 1.18 + i * 0.08;
-      const hoverLift = hovered && !isOpening ? 0.14 + i * 0.06 : 0;
-      const openLift = isOpening ? openProgress.current * (1.1 + i * 0.32) : 0;
-      const targetZ = 0.02 + i * 0.028 + (isOpening ? openProgress.current * (0.28 + i * 0.14) : 0);
-      const targetRotZ = isOpening
-        ? openProgress.current * ((i - 1) * 0.085)
-        : hovered
-          ? (i - 1) * 0.018
-          : 0;
+    if (sheetRef.current) {
+      const damp = 1 - Math.exp(-delta * 8);
+      sheetRef.current.position.y = THREE.MathUtils.lerp(
+        sheetRef.current.position.y,
+        hovered ? 1.4 : 1.18,
+        damp
+      );
+      sheetRef.current.position.z = THREE.MathUtils.lerp(sheetRef.current.position.z, 0.03, damp);
+      sheetRef.current.rotation.z = THREE.MathUtils.lerp(sheetRef.current.rotation.z, 0, damp);
+      sheetRef.current.scale.set(
+        THREE.MathUtils.lerp(sheetRef.current.scale.x, 1, damp),
+        THREE.MathUtils.lerp(sheetRef.current.scale.y, 1, damp),
+        1
+      );
+    }
 
-      mesh.position.y = THREE.MathUtils.lerp(
-        mesh.position.y,
-        baseY + hoverLift + openLift,
-        1 - Math.exp(-delta * 6.5)
-      );
-      mesh.position.z = THREE.MathUtils.lerp(
-        mesh.position.z,
-        targetZ,
-        1 - Math.exp(-delta * 6.5)
-      );
-      mesh.rotation.z = THREE.MathUtils.lerp(
-        mesh.rotation.z,
-        targetRotZ,
-        1 - Math.exp(-delta * 6.5)
-      );
-    });
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, 6.8, 1 - Math.exp(-delta * 6));
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, 0.1, 1 - Math.exp(-delta * 6));
   });
 
   return (
     <>
-      {/* Studio dark-mode lighting designed for metallic-matte rim highlights */}
       <ambientLight intensity={0.45} />
       <directionalLight position={[-4.5, 5.2, 5.5]} intensity={2.4} color="#f5f7ff" />
       <directionalLight position={[4.5, 2.2, 2.8]} intensity={1.1} color="#c7d0ff" />
       <directionalLight position={[0, -3.5, 4.0]} intensity={0.35} color="#7a8298" />
 
-      {/* Subtle procedural studio reflections without external HDR download */}
-      <Environment resolution={256} frames={1}>
+      <Environment resolution={128} frames={1}>
         <Lightformer
           form="rect"
           intensity={2.4}
@@ -356,29 +321,16 @@ export default function PortfolioFolder({
           />
         </mesh>
 
-        {/* Bottom spine hinge strip connecting front & back visually */}
+        {/* Bottom spine hinge strip */}
         <mesh position={[0, 0.02, 0.03]}>
           <boxGeometry args={[FOLDER_WIDTH, 0.06, 0.24]} />
           <meshStandardMaterial color="#101013" roughness={0.65} metalness={0.35} />
         </mesh>
 
-        {/* Inner dossier sheets */}
-        {sheetTextures.map((tex, i) => (
-          <mesh
-            key={i}
-            ref={(el) => {
-              sheetRefs.current[i] = el;
-            }}
-            geometry={sheetGeo}
-            position={[0, 1.18 + i * 0.08, 0.02 + i * 0.028]}
-          >
-            <meshStandardMaterial
-              map={tex}
-              roughness={0.65}
-              metalness={0.18}
-            />
-          </mesh>
-        ))}
+        {/* Single clean inner portfolio page (unlit so #070709 matches page bg identically) */}
+        <mesh ref={sheetRef} geometry={sheetGeo} position={[0, 1.18, 0.03]}>
+          <meshBasicMaterial map={sheetTexture} toneMapped={false} />
+        </mesh>
 
         {/* Front hinged cover */}
         <group ref={frontPivotRef} position={[0, 0, 0.14]}>

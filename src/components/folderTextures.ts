@@ -4,7 +4,7 @@ export const FOLDER_CONTENT = {
   subtitle: "Dion",
   title: "Portfolio",
   year: "2026",
-  innerLabels: ["lookaway-pause", "AdaptiveEQ", "Hackathon Prototypes"],
+  sheetLabel: "Dion  /  Selected Work",
 };
 
 function drawMatteNoise(
@@ -180,26 +180,23 @@ export function createSheetTexture(label: string, index: number): THREE.CanvasTe
   canvas.height = height;
   const ctx = canvas.getContext("2d")!;
 
-  const tones = ["#2c2d34", "#24252b", "#1e1f24"];
-  ctx.fillStyle = tones[index % tones.length];
+  // Exact match to the portfolio page background (#070709) for a seamless transition
+  ctx.fillStyle = "#070709";
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle top accent border
-  ctx.fillStyle = index === 0 ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.18)";
+  // Subtle top & side hairline edges so the dark sheet reads cleanly inside the folder
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, width - 4, height - 4);
+
+  // Crisp subtle top highlight bar
+  ctx.fillStyle = index === 0 ? "rgba(255,255,255,0.34)" : "rgba(255,255,255,0.16)";
   ctx.fillRect(0, 0, width, 4);
 
-  // Index + label tucked near the top
-  ctx.fillStyle = "rgba(235, 237, 242, 0.7)";
-  ctx.font = '500 28px "Geist Mono", monospace, sans-serif';
-  ctx.fillText(`0${index + 1}  /  ${label}`, 46, 56);
-
-  // Subtle wireframe/document lines to evoke real dossier sheets
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-  ctx.fillRect(46, 98, 280, 10);
-  ctx.fillRect(46, 122, 420, 8);
-  ctx.fillRect(46, 144, 340, 8);
-
-  drawMatteNoise(ctx, width, height, 0.02);
+  // Faint dossier header label tucked near the top
+  ctx.fillStyle = "rgba(235, 237, 242, 0.42)";
+  ctx.font = '500 24px "Geist Mono", monospace, sans-serif';
+  ctx.fillText(label, 46, 54);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;

@@ -33,8 +33,8 @@ export default function FolderIntro({ onOpened }: FolderIntroProps) {
     <motion.div
       className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden select-none"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.04 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
     >
       {/* Top minimal chrome */}
       <div className="pointer-events-none absolute top-6 left-6 right-6 flex items-center justify-between text-xs font-mono tracking-wider text-zinc-500">
@@ -52,7 +52,7 @@ export default function FolderIntro({ onOpened }: FolderIntroProps) {
       {/* 3D WebGL Canvas */}
       <div className="relative h-full w-full">
         <Canvas
-          dpr={[1, 2]}
+          dpr={[1, 1.5]}
           camera={{ position: [0, 0.1, 6.8], fov: 38, near: 0.1, far: 50 }}
           gl={{
             antialias: true,
