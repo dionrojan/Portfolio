@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  --background: #070709;
+  --foreground: #ececef;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.portfolio-bg-vignette {
+  background: radial-gradient(
+    ellipse 68% 62% at 50% 48%,
+    rgba(255, 255, 255, 0.02) 0%,
+    rgba(7, 7, 9, 0.32) 58%,
+    rgba(5, 5, 7, 0.88) 100%
+  );
+}
