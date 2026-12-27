@@ -71,22 +71,58 @@ const SECTIONS = [
   { id: 2, label: "About & Contact" },
 ];
 
+interface TransitionVector {
+  enterX: string;
+  enterY: string;
+  exitX: string;
+  exitY: string;
+}
+
 /**
- * Choreographed section transition matching the storyboard:
- * Forward: current shrinks by 20% → glides up-left; next enters shrunken from bottom-right → expands to 100%.
- * Backward: exact reverse.
+ * Zigzag choreographed section transitions:
+ * - Intro → Projects: Intro exits up-right, Projects enters from bottom-left.
+ * - Projects → About & Contact: Projects exits up-left, About enters from bottom-right.
+ * - Scrolling backward mirrors each leg cleanly.
  */
+const getTransitionVector = (
+  from: number,
+  to: number,
+  forward: boolean
+): TransitionVector => {
+  // Forward leg alternates cleanly even when looping 2 → 0:
+  // 0 → 1 (leg 0): exits up-right, enters bottom-left
+  // 1 → 2 (leg 1): exits up-left, enters bottom-right
+  // 2 → 0 (leg 2): exits up-right, enters bottom-left
+  const leg = forward ? from : to;
+  const enterFromLeft = leg % 2 === 0;
+
+  if (forward) {
+    return {
+      enterX: enterFromLeft ? "-72%" : "72%",
+      enterY: "58%",
+      exitX: enterFromLeft ? "72%" : "-72%",
+      exitY: "-58%",
+    };
+  }
+  return {
+    enterX: enterFromLeft ? "72%" : "-72%",
+    enterY: "-58%",
+    exitX: enterFromLeft ? "-72%" : "72%",
+    exitY: "58%",
+  };
+};
+
 const sectionVariants = {
-  initial: (dir: number) => ({
+  initial: (v: TransitionVector) => ({
     scale: 0.8,
-    x: dir >= 0 ? "72%" : "-72%",
-    y: dir >= 0 ? "58%" : "-58%",
+    x: v.enterX,
+    y: v.enterY,
     opacity: 0,
   }),
-  animate: (dir: number) => ({
+  animate: (v: TransitionVector) => ({
     scale: [0.8, 0.8, 1],
-    x: [dir >= 0 ? "72%" : "-72%", "0%", "0%"],
-    y: [dir >= 0 ? "58%" : "-58%", "0%", "0%"],
+    x: [v.enterX, "0%", "0%"],
+    y: [v.enterY, "0%", "0%"],
     opacity: [0, 1, 1],
     transition: {
       delay: 0.38,
@@ -95,10 +131,10 @@ const sectionVariants = {
       ease: [0.32, 0, 0.18, 1] as const,
     },
   }),
-  exit: (dir: number) => ({
+  exit: (v: TransitionVector) => ({
     scale: [1, 0.8, 0.8],
-    x: ["0%", "0%", dir >= 0 ? "-72%" : "72%"],
-    y: ["0%", "0%", dir >= 0 ? "-58%" : "58%"],
+    x: ["0%", "0%", v.exitX],
+    y: ["0%", "0%", v.exitY],
     opacity: [1, 0.95, 0],
     transition: {
       duration: 0.95,
@@ -111,7 +147,9 @@ const sectionVariants = {
 export default function PortfolioShell() {
   const [opened, setOpened] = useState(false);
   const [section, setSection] = useState(0);
-  const [direction, setDirection] = useState(1);
+  const [transitionVec, setTransitionVec] = useState<TransitionVector>(() =>
+    getTransitionVector(0, 1, true)
+  );
   const [isDesktop, setIsDesktop] = useState(true);
   const lockRef = useRef(false);
 
@@ -124,12 +162,14 @@ export default function PortfolioShell() {
   }, []);
 
   const goToSection = useCallback(
-    (nextIndex: number) => {
-      if (nextIndex < 0 || nextIndex >= SECTIONS.length) return;
-      if (nextIndex === section || lockRef.current) return;
+    (nextIndex: number, explicitForward?: boolean) => {
+      const wrapped = (nextIndex + SECTIONS.length) % SECTIONS.length;
+      if (wrapped === section || lockRef.current) return;
+      const forward =
+        explicitForward !== undefined ? explicitForward : wrapped > section;
       lockRef.current = true;
-      setDirection(nextIndex > section ? 1 : -1);
-      setSection(nextIndex);
+      setTransitionVec(getTransitionVector(section, wrapped, forward));
+      setSection(wrapped);
       window.setTimeout(() => {
         lockRef.current = false;
       }, 1400);
@@ -143,19 +183,19 @@ export default function PortfolioShell() {
       window.history.replaceState(null, "", window.location.pathname);
     }
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    setDirection(1);
+    setTransitionVec(getTransitionVector(0, 1, true));
     setSection(0);
     setOpened(true);
   };
 
   const handleReplayFolder = () => {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    setDirection(-1);
+    setTransitionVec(getTransitionVector(1, 0, false));
     setSection(0);
     setOpened(false);
   };
 
-  // Smooth wheel & arrow-key navigation between the 3 full-viewport sections
+  // Smooth looping wheel & arrow-key navigation across the 3 full-viewport sections
   useEffect(() => {
     if (!opened) return;
 
@@ -167,10 +207,10 @@ export default function PortfolioShell() {
       if (Math.abs(e.deltaY) < 28) return;
       if (lockRef.current) return;
 
-      if (e.deltaY > 0 && section < SECTIONS.length - 1) {
-        goToSection(section + 1);
-      } else if (e.deltaY < 0 && section > 0) {
-        goToSection(section - 1);
+      if (e.deltaY > 0) {
+        goToSection(section + 1, true);
+      } else if (e.deltaY < 0) {
+        goToSection(section - 1, false);
       }
     };
 
@@ -179,10 +219,10 @@ export default function PortfolioShell() {
       if (target?.closest(".circular-gallery")) return;
       if (e.key === "ArrowDown" || e.key === "PageDown") {
         e.preventDefault();
-        goToSection(section + 1);
+        goToSection(section + 1, true);
       } else if (e.key === "ArrowUp" || e.key === "PageUp") {
         e.preventDefault();
-        goToSection(section - 1);
+        goToSection(section - 1, false);
       }
     };
 
@@ -322,11 +362,11 @@ export default function PortfolioShell() {
 
         {/* Full-viewport animated stage holding the 3 sections */}
         <div className="relative flex-1 overflow-hidden">
-          <AnimatePresence initial={false} custom={direction}>
+          <AnimatePresence initial={false} custom={transitionVec}>
             {opened && section === 0 && (
               <motion.section
                 key="section-intro"
-                custom={direction}
+                custom={transitionVec}
                 variants={sectionVariants}
                 initial="initial"
                 animate="animate"
@@ -455,7 +495,7 @@ export default function PortfolioShell() {
             {opened && section === 1 && (
               <motion.section
                 key="section-projects"
-                custom={direction}
+                custom={transitionVec}
                 variants={sectionVariants}
                 initial="initial"
                 animate="animate"
@@ -495,7 +535,7 @@ export default function PortfolioShell() {
             {opened && section === 2 && (
               <motion.section
                 key="section-about"
-                custom={direction}
+                custom={transitionVec}
                 variants={sectionVariants}
                 initial="initial"
                 animate="animate"
