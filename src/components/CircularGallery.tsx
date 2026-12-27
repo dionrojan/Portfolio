@@ -31,6 +31,8 @@ export interface CircularGalleryProps extends Omit<HTMLAttributes<HTMLDivElement
   autoScroll?: number;
   openOnClick?: boolean;
   intro?: boolean;
+  closing?: boolean;
+  onCloseComplete?: () => void;
   onItemClick?: (item: GalleryItem, index: number) => void;
   onActiveChange?: (index: number) => void;
   dpr?: number;
@@ -56,6 +58,8 @@ type Settings = {
   autoScroll: number;
   openOnClick: boolean;
   intro: boolean;
+  closing: boolean;
+  onCloseComplete?: () => void;
   onItemClick?: (item: GalleryItem, index: number) => void;
   onActiveChange?: (index: number) => void;
   dpr?: number;
@@ -361,6 +365,8 @@ const CircularGallery = ({
   autoScroll = 0,
   openOnClick = true,
   intro = true,
+  closing = false,
+  onCloseComplete,
   onItemClick,
   onActiveChange,
   dpr,
@@ -397,6 +403,8 @@ const CircularGallery = ({
     autoScroll,
     openOnClick,
     intro,
+    closing,
+    onCloseComplete,
     onItemClick,
     onActiveChange,
     dpr
@@ -597,8 +605,7 @@ const CircularGallery = ({
       const count = list.length;
       const { w, h, spacing } = measure();
       state.spacing = spacing;
-      const introEase = 1 - Math.pow(1 - state.intro, 3);
-      const scroll = state.scroll + (1 - introEase) * spacing * 1.6;
+      const scroll = state.scroll;
       const margin = Math.max(20, Math.min(view.width, view.height) * 0.06);
       const baseLabel = h * 0.072 * fontScale(fontRef.current);
       const openFrame = (item: GalleryItem): Frame => {
@@ -620,12 +627,22 @@ const CircularGallery = ({
         const item = list[index];
         const entry = textureFor(item.image);
         const focus = ease(state.focus.get(slot) || 0);
-        let x = slot * spacing - scroll;
-        x += Math.sign(x - activeX) * state.open * (1 - focus) * spread;
-        const arc = arcOf(x);
+        let targetX = slot * spacing - scroll;
+        targetX += Math.sign(targetX - activeX) * state.open * (1 - focus) * spread;
+        const arc = arcOf(targetX);
         const frame = focus > 0 ? openFrame(item) : activeFrame;
-        const order = Math.abs(slot * spacing - state.scroll) / spacing;
-        const shown = ease(clamp(state.intro * 2.2 - order * 0.22, 0, 1));
+
+        // Smooth single-layer parabolic launch directly out of the left folder opening
+        const introOrder = clamp((targetX + view.width * 0.5) / Math.max(spacing * 1.4, 1), 0, 3);
+        const flight = state.intro >= 1 ? 1 : ease(clamp((state.intro - introOrder * 0.09) / 0.68, 0, 1));
+        const originX = -view.width * 0.56;
+        const archLift = state.intro >= 1 ? 0 : Math.sin(flight * Math.PI) * view.height * 0.22;
+        const scaleIntro = mix(0.62, 1, flight);
+        const x = mix(originX, targetX, flight);
+        const y = mix(0, arc.y, flight) + archLift;
+        const angle = mix(0.28, arc.angle, flight) * (1 - focus);
+        const shown = state.intro >= 1 ? 1 : clamp(flight * 1.6, 0, 1);
+
         const hover = state.hover.get(slot) || 0;
         const lift = 1 + hover * 0.04 * (1 - focus);
         const card: Card = {
@@ -634,16 +651,16 @@ const CircularGallery = ({
           item,
           entry,
           x: mix(x, 0, focus),
-          y: mix(arc.y, frame.y, focus) - (1 - shown) * h * 0.18,
-          angle: arc.angle * (1 - focus),
-          w: mix(w, frame.width, focus) * lift,
-          h: mix(h, frame.height, focus) * lift,
+          y: mix(y, frame.y, focus),
+          angle,
+          w: mix(w * scaleIntro, frame.width, focus) * lift,
+          h: mix(h * scaleIntro, frame.height, focus) * lift,
           radius: s.borderRadius * Math.min(w, h),
           alpha: shown * mix(1, 0.12, state.open * (1 - focus)),
           dim: state.open * (1 - focus) * 0.4,
           gray: s.grayscale ? 1 - Math.max(hover, focus, slot === state.active ? state.ring : 0) : 0,
           focus,
-          labelAlpha: mix(1 - state.open, 1, focus),
+          labelAlpha: mix(1 - state.open, 1, focus) * shown,
           labelSize: mix(baseLabel, captionSize(), focus),
           frame
         };
@@ -832,7 +849,20 @@ const CircularGallery = ({
       if (Math.abs(state.openTarget - state.open) < 0.001) state.open = state.openTarget;
       state.ring += ((state.keyboard ? 1 : 0) - state.ring) * (1 - Math.exp(-dt / 0.1));
       if (Math.abs((state.keyboard ? 1 : 0) - state.ring) < 0.002) state.ring = state.keyboard ? 1 : 0;
-      if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
+      if (s.closing) {
+        state.openTarget = 0;
+        if (reduce) {
+          state.intro = 0;
+        } else {
+          state.intro = Math.max(0, state.intro - dt / 0.85);
+        }
+        if (state.intro <= 0.001) {
+          state.intro = 0;
+          s.onCloseComplete?.();
+        }
+      } else if (state.intro < 1) {
+        state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
+      }
       let settling = false;
       state.hover.forEach((value, slot) => {
         const goal = slot === state.hovered ? 1 : 0;
@@ -877,7 +907,8 @@ const CircularGallery = ({
         state.scroll !== state.target ||
         state.velocity !== 0 ||
         state.open !== state.openTarget ||
-        state.intro < 1 ||
+        (!s.closing && state.intro < 1) ||
+        (s.closing && state.intro > 0) ||
         (state.ring !== 0 && state.ring !== 1) ||
         settling;
       if (moving) raf = requestAnimationFrame(frame);

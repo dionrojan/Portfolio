@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 import type { GalleryItem } from "./CircularGallery";
 
@@ -64,8 +64,8 @@ function GitHubGlyph({ className = "h-3.5 w-3.5" }: { className?: string }) {
 }
 
 /**
- * Mini folder button styled directly after the opening 3D Portfolio folder.
- * Hover tilts the front flap open; clicking slides the CircularGallery cards out.
+ * Sideways Projects folder: spine on the left, rounded tabs & opening facing RIGHT
+ * so cards visibly arc right out of the folder opening.
  */
 function ProjectsFolderButton({
   isOpen,
@@ -80,99 +80,114 @@ function ProjectsFolderButton({
       onClick={onClick}
       aria-expanded={isOpen}
       aria-label={isOpen ? "Close Projects folder" : "Open Projects folder"}
-      className="group relative flex w-full max-w-[300px] flex-col items-start text-left focus:outline-none cursor-pointer"
+      className="group relative flex w-[210px] shrink-0 flex-col items-start text-left focus:outline-none cursor-pointer sm:w-[228px]"
       style={{ perspective: "900px" }}
     >
-      <div className="relative aspect-[4.6/3.08] w-full">
-        {/* Back anodized plate with top-right tab */}
+      {/* Portrait silhouette (turned 90° clockwise from the opening folder) */}
+      <div className="relative aspect-[3.08/4.3] w-full">
+        {/* Back anodized plate with tab on the RIGHT edge */}
         <svg
-          viewBox="0 0 460 308"
-          className="h-full w-full drop-shadow-[0_24px_40px_rgba(0,0,0,0.65)]"
+          viewBox="0 0 308 430"
+          className="h-full w-full drop-shadow-[0_24px_42px_rgba(0,0,0,0.72)]"
           aria-hidden="true"
           suppressHydrationWarning
         >
           <defs>
-            <linearGradient id="proj-back-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#3c3c42" />
+            <linearGradient
+              id="proj-side-back"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+            >
+              <stop offset="0%" stopColor="#3f3f46" />
               <stop offset="35%" stopColor="#26262b" />
               <stop offset="100%" stopColor="#141418" />
             </linearGradient>
           </defs>
+          {/* Spine on left (x=0), tab protruding on top-right */}
           <path
-            d="M0 308 L460 308 L460 22 Q460 0 438 0 L316 0 Q296 0 290 20 Q284 40 264 40 L22 40 Q0 40 0 62 Z"
-            fill="url(#proj-back-grad)"
+            d="M0 0 L248 0 Q268 0 268 20 L268 188 Q268 208 288 214 Q308 220 308 240 L308 408 Q308 430 286 430 L0 430 Z"
+            fill="url(#proj-side-back)"
             stroke="rgba(255,255,255,0.16)"
             strokeWidth="1.5"
           />
           {/* Corner arrow matching opening folder */}
           <path
-            d="M28 70 L40 82 M40 72 L40 82 L30 82"
+            d="M28 28 L40 40 M40 30 L40 40 L30 40"
             stroke="rgba(235,237,242,0.58)"
             strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
             fill="none"
           />
-          {/* Tab mark matching opening folder */}
+          {/* Small delta mark on the right tab */}
           <path
-            d="M424 14 L434 31 L428 31 L424 24 L420 31 L414 31 Z"
+            d="M288 250 L297 265 L292 265 L288 258 L284 265 L279 265 Z"
             fill="rgba(235,237,242,0.65)"
           />
         </svg>
 
-        {/* Subtle card edge peeking out on hover / open */}
+        {/* Subtle dark card edge peeking out to the RIGHT */}
         <motion.div
-          className="absolute right-[7%] bottom-[16%] left-[7%] h-[68%] rounded-xl border border-white/15 bg-[#09090c]"
+          className="absolute top-[6%] bottom-[6%] left-[12%] w-[74%] rounded-xl border border-white/15 bg-[#09090c]"
           initial={false}
           animate={{
-            y: isOpen ? -24 : 0,
-            opacity: isOpen ? 0.95 : 0.75,
+            x: isOpen ? 24 : 0,
+            opacity: isOpen ? 0.92 : 0.72,
           }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         />
 
-        {/* Front hinged cover */}
+        {/* Front hinged flap (hinged on LEFT spine, swings open toward viewer/left) */}
         <motion.div
-          className="absolute inset-x-0 bottom-0 h-[82%] origin-bottom"
+          className="absolute inset-y-0 left-0 w-[86%] origin-left"
           style={{ transformStyle: "preserve-3d" }}
           initial={false}
-          animate={{ rotateX: isOpen ? -48 : 0 }}
-          whileHover={{ rotateX: isOpen ? -52 : -18 }}
+          animate={{ rotateY: isOpen ? -38 : 0 }}
+          whileHover={{ rotateY: isOpen ? -42 : -14 }}
           transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
         >
           <svg
-            viewBox="0 0 460 248"
-            className="h-full w-full drop-shadow-[0_-4px_16px_rgba(0,0,0,0.45)]"
+            viewBox="0 0 264 430"
+            className="h-full w-full drop-shadow-[6px_0_18px_rgba(0,0,0,0.45)]"
             aria-hidden="true"
             suppressHydrationWarning
           >
             <defs>
-              <linearGradient id="proj-front-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <linearGradient
+                id="proj-side-front"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
                 <stop offset="0%" stopColor="#1f1f24" />
                 <stop offset="50%" stopColor="#141417" />
                 <stop offset="100%" stopColor="#0d0d10" />
               </linearGradient>
             </defs>
+            {/* Front cover with center-right tab */}
             <path
-              d="M0 248 L460 248 L460 20 Q460 0 440 0 L236 0 Q216 0 210 22 Q204 44 184 44 L20 44 Q0 44 0 64 Z"
-              fill="url(#proj-front-grad)"
+              d="M0 0 L204 0 Q224 0 224 20 L224 148 Q224 168 244 174 Q264 180 264 200 L264 410 Q264 430 244 430 L0 430 Z"
+              fill="url(#proj-side-front)"
               stroke="rgba(255,255,255,0.14)"
               strokeWidth="1.5"
             />
           </svg>
 
-          {/* Crisp HTML typography right on the front flap */}
-          <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-6 pt-12">
-            <div>
+          {/* Crisp upright typography */}
+          <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 pr-8">
+            <div className="pt-4">
               <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400">
                 Dion
               </p>
-              <p className="mt-1 text-3xl font-bold tracking-[-0.04em] text-[#ececef] sm:text-[34px]">
+              <p className="mt-1.5 text-[28px] font-bold tracking-[-0.04em] text-[#ececef]">
                 Projects
               </p>
             </div>
             <div className="flex items-center justify-between font-mono text-[10px] text-zinc-500">
-              <span>{isOpen ? "Click to close" : "Click to open"}</span>
+              <span>{isOpen ? "Close" : "Open"}</span>
               <span>2026</span>
             </div>
           </div>
@@ -183,129 +198,126 @@ function ProjectsFolderButton({
 }
 
 export default function ProjectsFolderReveal() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [stage, setStage] = useState<"closed" | "open" | "closing">("closed");
   const [activeIndex, setActiveIndex] = useState(0);
 
+  const isOpen = stage === "open";
+  const isMounted = stage !== "closed";
   const activeProject = PROJECT_ENTRIES[activeIndex] ?? PROJECT_ENTRIES[0];
 
+  const handleToggle = () => {
+    if (stage === "closed") {
+      setStage("open");
+    } else if (stage === "open") {
+      setStage("closing");
+    }
+  };
+
+  const handleCloseComplete = () => {
+    setStage("closed");
+  };
+
   return (
-    <div className="grid items-center gap-8 lg:grid-cols-[310px_1fr] lg:gap-10">
-      {/* Left side: Mini clickable Projects folder matching the opening screen */}
-      <div className="flex flex-col items-start gap-3">
-        <ProjectsFolderButton
-          isOpen={isOpen}
-          onClick={() => setIsOpen((prev) => !prev)}
-        />
+    <div className="relative grid items-start gap-8 lg:grid-cols-[240px_1fr] lg:gap-6">
+      {/* Left side: Sideways Projects folder — locked in place so it never jumps on open/close */}
+      <div className="relative z-30 flex flex-col items-start gap-3 lg:pt-8">
+        <ProjectsFolderButton isOpen={isMounted} onClick={handleToggle} />
         <p className="font-mono text-[11px] text-zinc-500">
           {isOpen
-            ? "Drag or scroll cards · click a card to expand"
-            : "Click the folder to slide out project cards"}
+            ? "Drag or scroll cards · click folder to close"
+            : stage === "closing"
+              ? "Tucking cards back in..."
+              : "Click folder to open"}
         </p>
       </div>
 
-      {/* Right side: CircularGallery sliding out from the folder */}
-      <div className="relative min-h-[380px] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#09090d]/55 backdrop-blur-sm">
-        <AnimatePresence mode="wait">
-          {!isOpen ? (
-            <motion.div
-              key="closed-state"
-              className="flex h-[380px] flex-col items-center justify-center gap-2 px-6 text-center"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.25 }}
-            >
-              <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-zinc-500">
-                Folder Closed
-              </span>
-              <p className="max-w-xs text-sm text-zinc-400">
-                Tap the <span className="text-zinc-200">Projects</span> folder
-                on the left to slide out the interactive deck.
-              </p>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="open-slider"
-              className="flex flex-col"
-              initial={{ opacity: 0, x: -48, scale: 0.96 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: -48, scale: 0.96 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="relative h-[320px] w-full sm:h-[360px]">
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  aria-label="Close slider"
-                  className="absolute top-3 right-3 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/50 text-zinc-300 backdrop-blur-md transition hover:border-white/35 hover:text-white cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" suppressHydrationWarning />
-                </button>
+      {/* Right side: Fixed min-height matching open state so neither folder nor page shifts */}
+      <div className="relative min-h-[450px] w-full sm:min-h-[470px]">
+        {isMounted && (
+          <div className="relative flex flex-col">
+            <div className="relative h-[320px] w-full sm:h-[360px]">
+              <motion.button
+                type="button"
+                onClick={handleToggle}
+                aria-label="Close projects slider"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: isOpen ? 1 : 0 }}
+                transition={{ duration: 0.25 }}
+                className="absolute top-2 right-2 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/45 text-zinc-300 transition hover:border-white/35 hover:text-white cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" suppressHydrationWarning />
+              </motion.button>
 
-                <CircularGallery
-                  items={PROJECT_ENTRIES}
-                  bend={2.2}
-                  textColor="#ececef"
-                  borderRadius={0.07}
-                  scrollSpeed={1.9}
-                  scrollEase={0.06}
-                  itemSize={0.92}
-                  itemAspect={0.78}
-                  gap={0.28}
-                  wave={0.8}
-                  fadeEdges={0.14}
-                  shadow={0.35}
-                  grayscale={false}
-                  showTitles={true}
-                  snap={true}
-                  openOnClick={true}
-                  intro={true}
-                  onActiveChange={setActiveIndex}
-                />
-              </div>
+              <CircularGallery
+                items={PROJECT_ENTRIES}
+                bend={2.8}
+                textColor="#ececef"
+                borderRadius={0.07}
+                scrollSpeed={1.9}
+                scrollEase={0.06}
+                itemSize={0.92}
+                itemAspect={0.78}
+                gap={0.28}
+                wave={0.85}
+                fadeEdges={0.14}
+                shadow={0.35}
+                grayscale={false}
+                showTitles={true}
+                snap={true}
+                openOnClick={true}
+                intro={true}
+                closing={stage === "closing"}
+                onCloseComplete={handleCloseComplete}
+                onActiveChange={setActiveIndex}
+              />
+            </div>
 
-              {/* Active project details bar synced with the centered card */}
-              <div className="flex flex-col justify-between gap-4 border-t border-white/[0.08] bg-[#0b0b0f]/80 px-5 py-4 sm:flex-row sm:items-center">
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h3 className="text-base font-semibold text-white">
-                      {activeProject.text}
-                    </h3>
-                    <span className="rounded-full border border-white/15 bg-white/[0.05] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-300">
-                      {activeProject.status}
-                    </span>
-                  </div>
-                  <p className="max-w-xl text-xs leading-relaxed text-zinc-400">
-                    {activeProject.description}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    {activeProject.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-300"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+            {/* Clean floating active project caption (fades softly as cards fly back in) */}
+            <motion.div
+              className="mt-2 flex flex-col justify-between gap-4 border-t border-white/[0.09] pt-4 sm:flex-row sm:items-center"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : 10 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h3 className="text-base font-semibold text-white">
+                    {activeProject.text}
+                  </h3>
+                  <span className="rounded-full border border-white/15 bg-white/[0.05] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-300">
+                    {activeProject.status}
+                  </span>
                 </div>
-
-                {activeProject.repoUrl && (
-                  <a
-                    href={activeProject.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-medium text-[#09090b] transition hover:bg-zinc-200"
-                  >
-                    <GitHubGlyph className="h-3.5 w-3.5" />
-                    View on GitHub
-                    <ArrowUpRight className="h-3 w-3" suppressHydrationWarning />
-                  </a>
-                )}
+                <p className="max-w-xl text-xs leading-relaxed text-zinc-400">
+                  {activeProject.description}
+                </p>
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {activeProject.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-300"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
               </div>
+
+              {activeProject.repoUrl && (
+                <a
+                  href={activeProject.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-medium text-[#09090b] transition hover:bg-zinc-200"
+                >
+                  <GitHubGlyph className="h-3.5 w-3.5" />
+                  View on GitHub
+                  <ArrowUpRight className="h-3 w-3" suppressHydrationWarning />
+                </a>
+              )}
             </motion.div>
-          )}
-        </AnimatePresence>
+          </div>
+        )}
       </div>
     </div>
   );
