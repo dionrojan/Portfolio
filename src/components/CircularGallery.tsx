@@ -691,8 +691,8 @@ const CircularGallery = ({
       gl.uniform1f(u.uFade, s.fadeEdges);
       gl.uniform3fv(u.uPlaceholder, parse(s.textColor));
       gl.uniform3fv(u.uRingColor, parse(s.textColor));
-      gl.uniform1f(u.uRingWidth, 1.8 * ratio);
-      gl.uniform1f(u.uRingGap, 3.5 * ratio);
+      gl.uniform1f(u.uRingWidth, 1.5 * ratio);
+      gl.uniform1f(u.uRingGap, 3.0 * ratio);
       gl.activeTexture(gl.TEXTURE0);
       gl.uniform1i(u.uTexture, 0);
       const count = SEGMENTS_X * SEGMENTS_Y * 6;
@@ -729,7 +729,7 @@ const CircularGallery = ({
         gl.uniform1f(
           u.uRing,
           card.slot === state.active
-            ? Math.max(state.ring, 0.65) * (1 - card.focus) * state.intro
+            ? Math.max(state.ring * 0.85, mix(0.45, 0.62, card.focus)) * state.intro
             : 0
         );
         gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);

@@ -8,8 +8,6 @@ import {
   ArrowUpRight,
   FolderOpen,
   Mail,
-  RotateCcw,
-  Sparkles,
 } from "lucide-react";
 import TextType from "./TextType";
 import LatticeLoader from "./LatticeLoader";
@@ -179,7 +177,7 @@ export default function PortfolioShell() {
     [section]
   );
 
-  // Always land cleanly at section 0 (Intro) when opening or replaying the folder
+  // Always land cleanly at section 0 (Intro) when opening the folder
   const handleOpenPortfolio = () => {
     if (window.location.hash) {
       window.history.replaceState(null, "", window.location.pathname);
@@ -188,13 +186,6 @@ export default function PortfolioShell() {
     setTransitionVec(getTransitionVector(0, 1, true));
     setSection(0);
     setOpened(true);
-  };
-
-  const handleReplayFolder = () => {
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    setTransitionVec(getTransitionVector(1, 0, false));
-    setSection(0);
-    setOpened(false);
   };
 
   // Smooth looping wheel & arrow-key navigation across the 3 full-viewport sections
@@ -314,7 +305,7 @@ export default function PortfolioShell() {
               <span>Dion</span>
             </button>
 
-            <nav className="hidden items-center gap-7 text-xs font-medium text-zinc-400 sm:flex">
+            <nav className="flex items-center gap-5 text-xs font-medium text-zinc-400 sm:gap-7">
               {SECTIONS.map((s) => (
                 <button
                   key={s.id}
@@ -328,15 +319,6 @@ export default function PortfolioShell() {
                 </button>
               ))}
             </nav>
-
-            <button
-              type="button"
-              onClick={handleReplayFolder}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 font-mono text-[11px] text-zinc-300 transition hover:border-white/30 hover:text-white cursor-pointer"
-            >
-              <RotateCcw className="h-3 w-3" suppressHydrationWarning />
-              Replay Folder
-            </button>
           </div>
         </header>
 
@@ -377,12 +359,7 @@ export default function PortfolioShell() {
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
                 <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-8 sm:px-10 lg:min-h-[540px] lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
-                  <div className="space-y-7">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-3.5 py-1 font-mono text-[11px] tracking-wide text-zinc-200 backdrop-blur-sm">
-                      <Sparkles className="h-3 w-3" suppressHydrationWarning />
-                      <span>CS Student · Open to learning &amp; collaborations</span>
-                    </div>
-
+                  <div className="space-y-6 lg:-mt-10">
                     <div className="space-y-4">
                       <h1 className="min-h-[150px] text-4xl font-semibold tracking-[-0.03em] text-white sm:min-h-[210px] sm:text-6xl sm:leading-[1.06]">
                         Hey, I&apos;m Dion.
@@ -420,7 +397,7 @@ export default function PortfolioShell() {
                       <button
                         type="button"
                         onClick={() => goToSection(1)}
-                        className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-[#09090b] transition hover:bg-zinc-200 cursor-pointer"
+                        className="inline-flex h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-5 text-[14px] font-medium text-[#09090b] transition hover:bg-zinc-200 active:scale-[0.965]"
                       >
                         View Projects
                         <ArrowDownRight
@@ -432,7 +409,7 @@ export default function PortfolioShell() {
                         href="https://github.com/dionrojan"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-zinc-200 backdrop-blur-sm transition hover:border-white/30 hover:bg-white/[0.08] hover:text-white"
+                        className="inline-flex h-[46px] items-center justify-center gap-2 rounded-[15px] bg-[#242426] px-5 text-[14px] font-medium leading-none tracking-[-0.02em] text-[#fafafa] transition-[background-color,transform] duration-150 hover:bg-[#2e2e32] active:scale-[0.965]"
                       >
                         <GitHubIcon className="h-4 w-4" />
                         GitHub
@@ -461,9 +438,6 @@ export default function PortfolioShell() {
                         intro={true}
                       />
                     )}
-                    <p className="pointer-events-none absolute right-0 bottom-2 left-0 text-center font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
-                      Drag or click card to flip
-                    </p>
                   </div>
 
                   {/* Full-width desktop Lanyard layer moved to section root so strap anchors to navbar */}
@@ -631,14 +605,14 @@ export default function PortfolioShell() {
                         href="https://github.com/dionrojan"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-[#09090b] transition hover:bg-zinc-200"
+                        className="inline-flex h-[46px] items-center justify-center gap-2 rounded-full bg-white px-5 text-[14px] font-medium text-[#09090b] transition hover:bg-zinc-200 active:scale-[0.965]"
                       >
                         <GitHubIcon className="h-4 w-4" />
                         github.com/dionrojan
                       </a>
                       <a
                         href="mailto:hello@example.com"
-                        className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-5 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-white/30 hover:text-white"
+                        className="inline-flex h-[46px] items-center justify-center gap-2 rounded-[15px] bg-[#242426] px-5 text-[14px] font-medium leading-none tracking-[-0.02em] text-[#fafafa] transition-[background-color,transform] duration-150 hover:bg-[#2e2e32] active:scale-[0.965]"
                       >
                         <Mail className="h-4 w-4" suppressHydrationWarning />
                         Email

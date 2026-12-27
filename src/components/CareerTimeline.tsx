@@ -292,7 +292,7 @@ export default function CareerTimeline() {
         setActive(target.value);
         return next;
       });
-    }, 2600);
+    }, 1850);
     return () => window.clearInterval(timer);
   }, [autoPlay, sequence]);
 
@@ -371,7 +371,7 @@ export default function CareerTimeline() {
           <button
             type="button"
             onClick={() => setAutoPlay((prev) => !prev)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 font-mono text-[10px] text-zinc-300 transition hover:bg-white/[0.12] hover:text-white"
+            className="inline-flex h-[28px] cursor-pointer items-center gap-1.5 rounded-[11px] bg-[#242426] px-2.5 font-mono text-[10px] font-medium leading-none tracking-[-0.01em] text-[#fafafa] transition-[background-color,transform] duration-150 hover:bg-[#2e2e32] active:scale-[0.965]"
           >
             {autoPlay ? (
               <>
@@ -393,14 +393,14 @@ export default function CareerTimeline() {
           className="relative flex w-full flex-col pl-4 tracking-[-0.015em] leading-[1.2] text-[#f5f5f5] before:absolute before:top-2 before:bottom-0 before:left-0 before:w-0.5 before:rounded-[1px] before:[background:linear-gradient(to_bottom,#3f3f46_0%,#3f3f46_60%,transparent_100%)] before:content-['']"
           style={
             {
-              "--bm-draw": "380ms",
-              "--bm-fold": "320ms",
+              "--bm-draw": "270ms",
+              "--bm-fold": "230ms",
             } as CSSProperties
           }
         >
           <span
             ref={markerRef}
-            className="absolute -top-px left-0 z-[1] h-4 w-0.5 rounded-[1px] bg-white opacity-0 transition-[top,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-[on]:opacity-100"
+            className="absolute -top-px left-0 z-[1] h-4 w-0.5 rounded-[1px] bg-white opacity-0 transition-[top,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[on]:opacity-100"
             aria-hidden="true"
           />
 
@@ -450,7 +450,7 @@ export default function CareerTimeline() {
                         return (
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute right-0 rounded-lg bg-white/[0.1] [transition:transform_240ms_cubic-bezier(0.23,1,0.32,1),opacity_180ms_ease]"
+                            className="pointer-events-none absolute right-0 rounded-lg bg-white/[0.1] [transition:transform_170ms_cubic-bezier(0.23,1,0.32,1),opacity_130ms_ease]"
                             style={{
                               top: PAD,
                               left: INDENT,
@@ -538,7 +538,7 @@ export default function CareerTimeline() {
                 initial={{ opacity: 0, filter: "blur(2px)" }}
                 animate={{ opacity: 1, filter: "blur(0px)" }}
                 exit={{ opacity: 0, filter: "blur(2px)" }}
-                transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                transition={{ duration: 0.13, ease: [0.23, 1, 0.32, 1] }}
               >
                 {selectedSemester.label}{" "}
                 <span className="text-zinc-600">·</span>{" "}
@@ -562,7 +562,7 @@ export default function CareerTimeline() {
               initial={{ opacity: 0, y: 4, filter: "blur(3px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
-              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+              transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
               className="flex flex-1 flex-col justify-between gap-6"
             >
               <div className="space-y-3">
@@ -594,7 +594,7 @@ export default function CareerTimeline() {
                     href={selectedProject.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#f4f4f6] px-4 py-2 text-xs font-semibold text-[#09090b] transition hover:bg-white"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#f4f4f6] px-4 py-2 text-xs font-semibold text-[#09090b] transition hover:bg-white active:scale-[0.965]"
                   >
                     <GitHubIcon className="h-3.5 w-3.5" />
                     View Repo
