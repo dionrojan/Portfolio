@@ -12,6 +12,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import TextType from "./TextType";
+import LatticeLoader from "./LatticeLoader";
+import { GitHubIcon } from "./GitHubIcon";
 
 const LightTunnel = dynamic(() => import("./LightTunnel"), {
   ssr: false,
@@ -25,6 +27,10 @@ const ProjectsFolderReveal = dynamic(() => import("./ProjectsFolderReveal"), {
   ssr: false,
 });
 
+const CareerTimeline = dynamic(() => import("./CareerTimeline"), {
+  ssr: false,
+});
+
 const Lanyard = dynamic(() => import("./Lanyard"), {
   ssr: false,
 });
@@ -32,27 +38,21 @@ const Lanyard = dynamic(() => import("./Lanyard"), {
 const FolderIntro = dynamic(() => import("./FolderIntro"), {
   ssr: false,
   loading: () => (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center">
-      <p className="relative font-mono text-[11px] uppercase tracking-[0.26em] text-zinc-500">
-        Loading dossier...
-      </p>
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#070709]">
+      <LatticeLoader
+        label="Loading"
+        pattern="orbit"
+        grid={3}
+        shape="round"
+        color="#e4e4e7"
+        cellSize={6}
+        gap={3}
+        fontSize={13}
+        showTimer={false}
+      />
     </div>
   ),
 });
-
-function GitHubIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-      suppressHydrationWarning
-    >
-      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-    </svg>
-  );
-}
 
 const STACK = [
   "Python",
@@ -68,7 +68,8 @@ const STACK = [
 const SECTIONS = [
   { id: 0, label: "Intro" },
   { id: 1, label: "Projects" },
-  { id: 2, label: "About & Contact" },
+  { id: 2, label: "Career" },
+  { id: 3, label: "About & Contact" },
 ];
 
 interface TransitionVector {
@@ -79,10 +80,11 @@ interface TransitionVector {
 }
 
 /**
- * Zigzag choreographed section transitions:
- * - Intro → Projects: Intro exits up-right, Projects enters from bottom-left.
- * - Projects → About & Contact: Projects exits up-left, About enters from bottom-right.
- * - Scrolling backward mirrors each leg cleanly.
+ * Zigzag choreographed transitions across all 4 looping sections:
+ * - Intro → Projects (0→1): exits up-right, enters bottom-left.
+ * - Projects → Career (1→2): exits up-left, enters bottom-right.
+ * - Career → About & Contact (2→3): exits up-right, enters bottom-left.
+ * - About & Contact → Intro (3→0): exits up-left, enters bottom-right.
  */
 const getTransitionVector = (
   from: number,
@@ -534,6 +536,37 @@ export default function PortfolioShell() {
 
             {opened && section === 2 && (
               <motion.section
+                key="section-career"
+                custom={transitionVec}
+                variants={sectionVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                className="absolute inset-0 flex items-center justify-center overflow-y-auto"
+                style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
+              >
+                <div className="mx-auto w-full max-w-6xl space-y-10 px-6 py-10 sm:px-10">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="space-y-2">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-zinc-500">
+                        02 / Journey · Sem 1 — Sem 4
+                      </p>
+                      <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                        Career
+                      </h2>
+                    </div>
+                    <p className="font-mono text-xs text-zinc-500">
+                      Currently in Semester 4 · synced with GitHub dates
+                    </p>
+                  </div>
+
+                  <CareerTimeline />
+                </div>
+              </motion.section>
+            )}
+
+            {opened && section === 3 && (
+              <motion.section
                 key="section-about"
                 custom={transitionVec}
                 variants={sectionVariants}
@@ -547,7 +580,7 @@ export default function PortfolioShell() {
                   <div className="grid gap-10 rounded-2xl border border-white/10 bg-[#0b0b0e]/65 p-7 backdrop-blur-md lg:grid-cols-[1.15fr_0.85fr] lg:p-10">
                     <div className="space-y-4">
                       <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-zinc-500">
-                        02 / About
+                        03 / About
                       </p>
                       <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                         Curious student, Linux tinkerer &amp; builder.
@@ -581,7 +614,7 @@ export default function PortfolioShell() {
                   <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/15 bg-gradient-to-br from-[#141418]/85 to-[#09090c]/90 p-7 backdrop-blur-md sm:flex-row sm:items-center sm:p-10">
                     <div className="space-y-2">
                       <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-zinc-500">
-                        03 / Contact
+                        04 / Contact
                       </p>
                       <h2 className="text-2xl font-semibold tracking-tight text-white">
                         Want to collaborate or chat?

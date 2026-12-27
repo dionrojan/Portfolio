@@ -56,6 +56,8 @@ function GridRiseScene({
     []
   );
   const hitPoint = useMemo(() => new THREE.Vector3(), []);
+  const ndcVec = useMemo(() => new THREE.Vector2(), []);
+  const farVec = useMemo(() => new THREE.Vector2(999, 999), []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const tempColor = useMemo(() => new THREE.Color(), []);
 
@@ -121,11 +123,11 @@ function GridRiseScene({
     if (!interactive) return;
 
     const projectPointer = (clientX: number, clientY: number) => {
-      const ndc = new THREE.Vector2(
+      ndcVec.set(
         (clientX / window.innerWidth) * 2 - 1,
         -(clientY / window.innerHeight) * 2 + 1
       );
-      raycaster.setFromCamera(ndc, camera);
+      raycaster.setFromCamera(ndcVec, camera);
       if (raycaster.ray.intersectPlane(groundPlane, hitPoint)) {
         targetPointer.current.set(hitPoint.x, hitPoint.z);
         pointerActive.current = true;
@@ -162,7 +164,7 @@ function GridRiseScene({
       window.removeEventListener("pointerdown", onDown);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
-  }, [interactive, camera, raycaster, groundPlane, hitPoint]);
+  }, [interactive, camera, raycaster, groundPlane, hitPoint, ndcVec]);
 
   useFrame((state, rawDelta) => {
     const mesh = meshRef.current;
@@ -176,7 +178,7 @@ function GridRiseScene({
     if (pointerActive.current) {
       pointerWorld.current.lerp(targetPointer.current, follow);
     } else {
-      pointerWorld.current.lerp(new THREE.Vector2(999, 999), 1 - Math.exp(-delta * 3));
+      pointerWorld.current.lerp(farVec, 1 - Math.exp(-delta * 3));
     }
 
     // Advance click ripples
