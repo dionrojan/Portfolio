@@ -8,7 +8,7 @@ import React, {
   useState,
   type CSSProperties,
 } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -442,6 +442,26 @@ export default function CareerTimeline() {
                       className="relative py-1.5"
                       style={{ height: bodyH }}
                     >
+                      {/* GlideSelect-inspired single sliding highlight pill */}
+                      {(() => {
+                        const activeChildIdx = sem.children.findIndex(
+                          (kid) => kid.value === active
+                        );
+                        return (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute right-0 rounded-lg bg-white/[0.1] [transition:transform_240ms_cubic-bezier(0.23,1,0.32,1),opacity_180ms_ease]"
+                            style={{
+                              top: PAD,
+                              left: INDENT,
+                              height: ROW_H - 2,
+                              transform: `translateY(${Math.max(0, activeChildIdx) * ROW_H + 1}px)`,
+                              opacity: activeChildIdx >= 0 ? 1 : 0,
+                            }}
+                          />
+                        );
+                      })()}
+
                       <svg
                         className="pointer-events-none absolute top-0 left-0 overflow-visible opacity-0 transition-opacity duration-200 group-data-[open]/section:opacity-100 group-data-[open]/section:delay-75"
                         width={INDENT}
@@ -482,7 +502,7 @@ export default function CareerTimeline() {
                             data-active={isActive ? "" : undefined}
                             tabIndex={isOpen ? 0 : -1}
                             onClick={() => handleManualSelect(kid.value)}
-                            className="relative flex w-full cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent pr-2 text-left text-[13px] text-zinc-400 outline-none transition-colors before:absolute before:inset-y-px before:right-0 before:left-[38px] before:rounded-lg before:bg-current before:opacity-0 before:transition-opacity hover:text-zinc-100 hover:before:opacity-[0.06] data-[active]:font-medium data-[active]:text-white data-[active]:before:opacity-[0.1]"
+                            className="relative z-[1] flex w-full cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent pr-2 text-left text-[13px] text-zinc-400 outline-none transition-colors hover:text-zinc-100 data-[active]:font-medium data-[active]:text-white"
                             style={{
                               height: ROW_H,
                               paddingLeft: INDENT + 8,
@@ -504,27 +524,29 @@ export default function CareerTimeline() {
         </nav>
       </div>
 
-      {/* Right column: Matching nested dark-glass detail card */}
-      <motion.div
-        key={selectedProject.value}
-        initial={{ opacity: 0.35, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-        className="rounded-2xl border border-white/[0.08] bg-[#16161a]/90 p-1.5 shadow-[0_24px_54px_rgba(0,0,0,0.65)] backdrop-blur-xl"
-      >
+      {/* Right column: Persistent outer glass card (never remounts/flickers!) */}
+      <div className="rounded-2xl border border-white/[0.08] bg-[#16161a]/90 p-1.5 shadow-[0_24px_54px_rgba(0,0,0,0.65)] backdrop-blur-xl">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2 text-xs text-zinc-400">
             <CornerDownRight
               className="h-3.5 w-3.5 text-zinc-500"
               suppressHydrationWarning
             />
-            <span>
-              {selectedSemester.label}{" "}
-              <span className="text-zinc-600">·</span>{" "}
-              <span className="font-semibold text-zinc-100">
-                {selectedProject.label}
-              </span>
-            </span>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={`hdr-${selectedProject.value}`}
+                initial={{ opacity: 0, filter: "blur(2px)" }}
+                animate={{ opacity: 1, filter: "blur(0px)" }}
+                exit={{ opacity: 0, filter: "blur(2px)" }}
+                transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+              >
+                {selectedSemester.label}{" "}
+                <span className="text-zinc-600">·</span>{" "}
+                <span className="font-semibold text-zinc-100">
+                  {selectedProject.label}
+                </span>
+              </motion.span>
+            </AnimatePresence>
           </div>
 
           <span className="rounded-lg border border-white/12 bg-white/[0.06] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-200">
@@ -532,46 +554,58 @@ export default function CareerTimeline() {
           </span>
         </div>
 
-        <div className="flex min-h-[210px] flex-col justify-between gap-6 rounded-xl border border-white/[0.06] bg-[#0e0e11] p-5">
-          <div className="space-y-3">
-            <p className="text-sm leading-relaxed text-zinc-100 sm:text-base">
-              {selectedProject.summary}
-            </p>
-            <p className="border-t border-white/[0.06] pt-3 text-xs leading-relaxed text-zinc-500">
-              <span className="font-mono uppercase tracking-wider text-zinc-400">
-                Semester context:
-              </span>{" "}
-              {selectedSemester.summary}
-            </p>
-          </div>
+        <div className="relative flex min-h-[218px] flex-col justify-between gap-6 rounded-xl border border-white/[0.06] bg-[#0e0e11] p-5">
+          {/* Only inner content smoothly cross-fades with GlideSelect-inspired blur swap */}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={selectedProject.value}
+              initial={{ opacity: 0, y: 4, filter: "blur(3px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
+              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+              className="flex flex-1 flex-col justify-between gap-6"
+            >
+              <div className="space-y-3">
+                <p className="text-sm leading-relaxed text-zinc-100 sm:text-base">
+                  {selectedProject.summary}
+                </p>
+                <p className="border-t border-white/[0.06] pt-3 text-xs leading-relaxed text-zinc-500">
+                  <span className="font-mono uppercase tracking-wider text-zinc-400">
+                    Semester context:
+                  </span>{" "}
+                  {selectedSemester.summary}
+                </p>
+              </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md border border-white/[0.09] bg-[#1a1a1f] px-2.5 py-1 font-mono text-[10px] text-zinc-300">
-                {selectedProject.repoUrl
-                  ? `Created ${selectedProject.date}`
-                  : selectedProject.date}
-              </span>
-              <span className="rounded-md border border-white/[0.09] bg-[#1a1a1f] px-2.5 py-1 font-mono text-[10px] text-zinc-300">
-                {selectedProject.lang}
-              </span>
-            </div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-md border border-white/[0.09] bg-[#1a1a1f] px-2.5 py-1 font-mono text-[10px] text-zinc-300">
+                    {selectedProject.repoUrl
+                      ? `Created ${selectedProject.date}`
+                      : selectedProject.date}
+                  </span>
+                  <span className="rounded-md border border-white/[0.09] bg-[#1a1a1f] px-2.5 py-1 font-mono text-[10px] text-zinc-300">
+                    {selectedProject.lang}
+                  </span>
+                </div>
 
-            {selectedProject.repoUrl && (
-              <a
-                href={selectedProject.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#f4f4f6] px-4 py-2 text-xs font-semibold text-[#09090b] transition hover:bg-white"
-              >
-                <GitHubIcon className="h-3.5 w-3.5" />
-                View Repo
-                <ArrowUpRight className="h-3.5 w-3.5" suppressHydrationWarning />
-              </a>
-            )}
-          </div>
+                {selectedProject.repoUrl && (
+                  <a
+                    href={selectedProject.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#f4f4f6] px-4 py-2 text-xs font-semibold text-[#09090b] transition hover:bg-white"
+                  >
+                    <GitHubIcon className="h-3.5 w-3.5" />
+                    View Repo
+                    <ArrowUpRight className="h-3.5 w-3.5" suppressHydrationWarning />
+                  </a>
+                )}
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
