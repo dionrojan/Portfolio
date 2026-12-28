@@ -428,7 +428,7 @@ export default function PortfolioShell() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="absolute inset-0 flex items-start justify-center overflow-y-auto pt-0 pb-20 lg:items-center lg:pb-0"
+                className="no-scrollbar absolute inset-0 flex items-start justify-center overflow-y-auto pt-0 pb-20 lg:items-center lg:pb-0"
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
                 <div className="relative mx-auto w-full max-w-6xl">
@@ -552,7 +552,7 @@ export default function PortfolioShell() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
+                className="no-scrollbar absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
                 <div className="mx-auto w-full max-w-6xl space-y-6 px-5 py-5 sm:space-y-10 sm:px-10 sm:py-10">
@@ -592,7 +592,7 @@ export default function PortfolioShell() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
+                className="no-scrollbar absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
                 <div className="mx-auto w-full max-w-6xl space-y-6 px-5 py-5 sm:space-y-10 sm:px-10 sm:py-10">
@@ -623,7 +623,7 @@ export default function PortfolioShell() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
+                className="no-scrollbar absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
                 <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-5 sm:gap-6 sm:px-10 sm:py-10">
