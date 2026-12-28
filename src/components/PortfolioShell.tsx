@@ -151,6 +151,7 @@ export default function PortfolioShell() {
     getTransitionVector(0, 1, true)
   );
   const [isDesktop, setIsDesktop] = useState(true);
+  const [showLanyard, setShowLanyard] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const lockRef = useRef(false);
   const swipeRef = useRef<{ x: number; y: number; ignored: boolean } | null>(null);
@@ -162,6 +163,16 @@ export default function PortfolioShell() {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
+
+  // Stagger Lanyard mount slightly after folder opens so WebGL shader compilation never stalls frames
+  useEffect(() => {
+    if (!opened) {
+      setShowLanyard(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowLanyard(true), 180);
+    return () => window.clearTimeout(timer);
+  }, [opened]);
 
   const goToSection = useCallback(
     (nextIndex: number, explicitForward?: boolean) => {
@@ -249,7 +260,7 @@ export default function PortfolioShell() {
               speed={0.1}
               pulseSpeed={2}
               pulseDensity={0.5}
-              cableCount={56}
+              cableCount={isDesktop ? 56 : 36}
               brightness={0.95}
               opacity={0.85}
               mouseInteraction={true}
@@ -499,7 +510,7 @@ export default function PortfolioShell() {
                   </div>
 
                   {/* Mobile Lanyard anchored at top under navbar; strap runs behind hero text & buttons */}
-                  {!isDesktop && (
+                  {!isDesktop && showLanyard && (
                     <div className="pointer-events-auto absolute inset-x-0 top-0 z-10 h-[690px] sm:h-[780px]">
                       <Lanyard
                         frontImage="/profile.jpg"
@@ -523,7 +534,7 @@ export default function PortfolioShell() {
                 </div>
 
                 {/* Desktop Lanyard anchored directly to top edge under navbar */}
-                {isDesktop && (
+                {isDesktop && showLanyard && (
                   <div className="pointer-events-auto absolute inset-x-0 top-0 z-10 mx-auto h-[84vh] max-w-6xl">
                     <Lanyard
                       frontImage="/profile.jpg"

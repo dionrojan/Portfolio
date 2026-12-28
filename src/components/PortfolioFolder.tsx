@@ -165,12 +165,12 @@ export default function PortfolioFolder({
     const t = state.clock.getElapsedTime();
 
     if (isOpening) {
-      // Aspect-adaptive opening (~0.88s): works cleanly on both wide desktop and vertical mobile
-      openProgress.current = Math.min(1, openProgress.current + delta * 1.14);
+      // Aspect-adaptive opening (~1.08s): smooth, unhurried, and completes before heavy hero WebGL mounts
+      openProgress.current = Math.min(1, openProgress.current + delta * 0.92);
       const p = openProgress.current;
       const eased = easeOutCubic(p);
-      const liftEased = easeInOutCubic(Math.min(1, p * 1.1));
-      const expandT = easeInOutCubic(Math.max(0, Math.min(1, (p - 0.22) / 0.72)));
+      const liftEased = easeInOutCubic(Math.min(1, p * 1.08));
+      const expandT = easeInOutCubic(Math.max(0, Math.min(1, (p - 0.24) / 0.72)));
 
       if (rootRef.current) {
         rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, 0, 1 - Math.exp(-delta * 10));
@@ -211,7 +211,7 @@ export default function PortfolioFolder({
       camera.position.z = THREE.MathUtils.lerp(6.8, 6.05, expandT);
       camera.position.y = THREE.MathUtils.lerp(0.1, 0.0, expandT);
 
-      if (p >= 0.82 && !hasCompleted.current) {
+      if (p >= 0.96 && !hasCompleted.current) {
         hasCompleted.current = true;
         onOpenComplete();
       }
