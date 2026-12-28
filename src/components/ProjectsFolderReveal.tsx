@@ -291,7 +291,7 @@ export default function ProjectsFolderReveal({
       const eRect = el.getBoundingClientRect();
       const targetTop = Math.max(0, scroller.scrollTop + (eRect.top - sRect.top) - 14);
       scroller.scrollTo({ top: targetTop, behavior: "smooth" });
-    }, toTop ? 120 : 920);
+    }, toTop ? 80 : 1180);
   };
 
   const handleToggle = () => {
@@ -302,7 +302,7 @@ export default function ProjectsFolderReveal({
       }
       busyTimerRef.current = window.setTimeout(() => {
         onBusyChange?.(false);
-      }, 1250);
+      }, 1200);
       setStage("open");
       scrollMobileSection(false);
     } else if (stage === "open") {
@@ -394,8 +394,8 @@ export default function ProjectsFolderReveal({
               }}
               transition={
                 isOpen
-                  ? { duration: 0.72, delay: 0.36, ease: [0.32, 0, 0.18, 1] }
-                  : { duration: 0.55, ease: [0.32, 0, 0.18, 1] }
+                  ? { duration: 0.9, delay: 0.28, ease: [0.32, 0, 0.18, 1] }
+                  : { duration: 0.52, ease: [0.32, 0, 0.18, 1] }
               }
             >
               {/* Top header bar */}
