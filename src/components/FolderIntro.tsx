@@ -37,7 +37,7 @@ export default function FolderIntro({ onOpened }: FolderIntroProps) {
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
     >
       {/* Top minimal chrome */}
-      <div className="pointer-events-none absolute top-6 left-6 right-6 flex items-center justify-between text-xs font-mono tracking-wider text-zinc-500">
+      <div className="pointer-events-none absolute top-5 left-5 right-5 flex items-center justify-between text-xs font-mono tracking-wider text-zinc-500 sm:top-6 sm:left-6 sm:right-6">
         <span>DION / PORTFOLIO</span>
         <button
           type="button"
@@ -50,7 +50,7 @@ export default function FolderIntro({ onOpened }: FolderIntroProps) {
       </div>
 
       {/* 3D WebGL Canvas */}
-      <div className="relative h-full w-full">
+      <div className="relative h-full w-full touch-none">
         <Canvas
           dpr={[1, 1.5]}
           camera={{ position: [0, 0.1, 6.8], fov: 38, near: 0.1, far: 50 }}
@@ -79,7 +79,8 @@ export default function FolderIntro({ onOpened }: FolderIntroProps) {
             transition={{ duration: 0.45, delay: 0.25 }}
           >
             <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-zinc-400">
-              Click folder to open
+              <span className="sm:hidden">Tap</span>
+              <span className="hidden sm:inline">Click</span> folder to open
             </p>
             <span className="h-px w-10 bg-gradient-to-r from-transparent via-zinc-500/60 to-transparent" />
           </motion.div>

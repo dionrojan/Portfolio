@@ -607,7 +607,7 @@ const CircularGallery = ({
       state.spacing = spacing;
       const scroll = state.scroll;
       const margin = Math.max(20, Math.min(view.width, view.height) * 0.06);
-      const baseLabel = h * 0.072 * fontScale(fontRef.current);
+      const baseLabel = Math.max(12, h * 0.072) * fontScale(fontRef.current);
       const openFrame = (item: GalleryItem): Frame => {
         const aspect = textureFor(item.image).aspect || w / h;
         const titleSpace = item.text && s.showTitles ? captionSize() * 2.4 : 0;

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -12,10 +12,38 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:3000";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#070709",
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Dion — Portfolio",
   description:
     "Personal developer portfolio of Dion, featuring interactive 3D entry, software projects, and experiments.",
+  openGraph: {
+    title: "Dion — Portfolio",
+    description:
+      "CS student building local-first desktop tools, Linux audio utilities, and interactive web experiences.",
+    type: "website",
+    images: [{ url: "/profile.jpg", alt: "Dion" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Dion — Portfolio",
+    description:
+      "CS student building local-first desktop tools, Linux audio utilities, and interactive web experiences.",
+    images: ["/profile.jpg"],
+  },
   other: {
     "darkreader-lock": "",
   },

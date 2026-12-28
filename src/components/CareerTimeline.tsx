@@ -262,6 +262,59 @@ const INDENT = 38;
 const TRUNK = 14;
 const RADIUS = 10;
 
+interface CardTransitionVector {
+  enterX: string;
+  enterY: string;
+  exitX: string;
+  exitY: string;
+}
+
+/**
+ * Mirrors the 4-section zigzag shrink-slide-expand choreography:
+ * alternates diagonal entry/exit corners on every step.
+ */
+const getCardVector = (step: number): CardTransitionVector => {
+  const enterFromLeft = step % 2 === 0;
+  return {
+    enterX: enterFromLeft ? "-55%" : "55%",
+    enterY: "38%",
+    exitX: enterFromLeft ? "55%" : "-55%",
+    exitY: "-38%",
+  };
+};
+
+const cardVariants = {
+  initial: (v: CardTransitionVector) => ({
+    scale: 0.84,
+    x: v.enterX,
+    y: v.enterY,
+    opacity: 0,
+  }),
+  animate: (v: CardTransitionVector) => ({
+    scale: [0.84, 0.84, 1],
+    x: [v.enterX, "0%", "0%"],
+    y: [v.enterY, "0%", "0%"],
+    opacity: [0, 1, 1],
+    transition: {
+      delay: 0.2,
+      duration: 0.64,
+      times: [0, 0.62, 1],
+      ease: [0.32, 0, 0.18, 1] as const,
+    },
+  }),
+  exit: (v: CardTransitionVector) => ({
+    scale: [1, 0.84, 0.84],
+    x: ["0%", "0%", v.exitX],
+    y: ["0%", "0%", v.exitY],
+    opacity: [1, 0.92, 0],
+    transition: {
+      duration: 0.62,
+      times: [0, 0.36, 1],
+      ease: [0.32, 0, 0.18, 1] as const,
+    },
+  }),
+};
+
 export default function CareerTimeline() {
   // Build flat chronological sequence: Sem 1 SGPA → Sem 1 projects → Sem 2 SGPA → ...
   const sequence = useMemo(
@@ -292,7 +345,7 @@ export default function CareerTimeline() {
         setActive(target.value);
         return next;
       });
-    }, 1850);
+    }, 2200);
     return () => window.clearInterval(timer);
   }, [autoPlay, sequence]);
 
@@ -361,9 +414,9 @@ export default function CareerTimeline() {
     rowY(k) - r + (Math.PI * r) / 2 + (endX - TRUNK - r);
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[310px_1fr] lg:gap-14">
+    <div className="grid items-start gap-5 sm:gap-7 lg:grid-cols-[310px_1fr] lg:gap-14">
       {/* Borderless frosted blur behind the original flowing BranchedMenu tree */}
-      <div className="max-h-[60vh] w-full overflow-y-auto rounded-2xl bg-[#09090c]/58 p-5 backdrop-blur-xl">
+      <div className="relative z-10 max-h-[34vh] w-full overflow-y-auto rounded-2xl bg-[#09090c]/58 p-4 backdrop-blur-xl sm:max-h-[48vh] lg:max-h-[60vh] lg:p-5">
         <div className="mb-3 flex items-center justify-between gap-2 pl-1">
           <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
             {stepIndex + 1} / {sequence.length}
@@ -393,14 +446,14 @@ export default function CareerTimeline() {
           className="relative flex w-full flex-col pl-4 tracking-[-0.015em] leading-[1.2] text-[#f5f5f5] before:absolute before:top-2 before:bottom-0 before:left-0 before:w-0.5 before:rounded-[1px] before:[background:linear-gradient(to_bottom,#3f3f46_0%,#3f3f46_60%,transparent_100%)] before:content-['']"
           style={
             {
-              "--bm-draw": "270ms",
-              "--bm-fold": "230ms",
+              "--bm-draw": "320ms",
+              "--bm-fold": "280ms",
             } as CSSProperties
           }
         >
           <span
             ref={markerRef}
-            className="absolute -top-px left-0 z-[1] h-4 w-0.5 rounded-[1px] bg-white opacity-0 transition-[top,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[on]:opacity-100"
+            className="absolute -top-px left-0 z-[1] h-4 w-0.5 rounded-[1px] bg-white opacity-0 transition-[top,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-[on]:opacity-100"
             aria-hidden="true"
           />
 
@@ -450,7 +503,7 @@ export default function CareerTimeline() {
                         return (
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute right-0 rounded-lg bg-white/[0.1] [transition:transform_170ms_cubic-bezier(0.23,1,0.32,1),opacity_130ms_ease]"
+                            className="pointer-events-none absolute right-0 rounded-lg bg-white/[0.1] [transition:transform_220ms_cubic-bezier(0.23,1,0.32,1),opacity_160ms_ease]"
                             style={{
                               top: PAD,
                               left: INDENT,
@@ -524,47 +577,40 @@ export default function CareerTimeline() {
         </nav>
       </div>
 
-      {/* Right column: Persistent outer glass card (never remounts/flickers!) */}
-      <div className="rounded-2xl border border-white/[0.08] bg-[#16161a]/90 p-1.5 shadow-[0_24px_54px_rgba(0,0,0,0.65)] backdrop-blur-xl">
-        <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
-            <CornerDownRight
-              className="h-3.5 w-3.5 text-zinc-500"
-              suppressHydrationWarning
-            />
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={`hdr-${selectedProject.value}`}
-                initial={{ opacity: 0, filter: "blur(2px)" }}
-                animate={{ opacity: 1, filter: "blur(0px)" }}
-                exit={{ opacity: 0, filter: "blur(2px)" }}
-                transition={{ duration: 0.13, ease: [0.23, 1, 0.32, 1] }}
-              >
-                {selectedSemester.label}{" "}
-                <span className="text-zinc-600">·</span>{" "}
-                <span className="font-semibold text-zinc-100">
-                  {selectedProject.label}
+      {/* Right column: Zigzag shrink-slide-expand stage matching PortfolioShell sections */}
+      <div className="relative min-h-[340px] sm:min-h-[300px]">
+        <AnimatePresence initial={false} custom={getCardVector(stepIndex)}>
+          <motion.div
+            key={selectedProject.value}
+            custom={getCardVector(stepIndex)}
+            variants={cardVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            style={{ transformOrigin: "center center" }}
+            className="absolute inset-x-0 top-0 rounded-2xl border border-white/[0.08] bg-[#16161a]/90 p-1.5 backdrop-blur-xl will-change-transform"
+          >
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+              <div className="flex min-w-0 items-center gap-2 text-xs text-zinc-400">
+                <CornerDownRight
+                  className="h-3.5 w-3.5 shrink-0 text-zinc-500"
+                  suppressHydrationWarning
+                />
+                <span className="truncate">
+                  {selectedSemester.label}{" "}
+                  <span className="text-zinc-600">·</span>{" "}
+                  <span className="font-semibold text-zinc-100">
+                    {selectedProject.label}
+                  </span>
                 </span>
-              </motion.span>
-            </AnimatePresence>
-          </div>
+              </div>
 
-          <span className="rounded-lg border border-white/12 bg-white/[0.06] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-200">
-            {selectedProject.badge}
-          </span>
-        </div>
+              <span className="shrink-0 rounded-lg border border-white/12 bg-white/[0.06] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-200">
+                {selectedProject.badge}
+              </span>
+            </div>
 
-        <div className="relative flex min-h-[218px] flex-col justify-between gap-6 rounded-xl border border-white/[0.06] bg-[#0e0e11] p-5">
-          {/* Only inner content smoothly cross-fades with GlideSelect-inspired blur swap */}
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={selectedProject.value}
-              initial={{ opacity: 0, y: 4, filter: "blur(3px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
-              transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-              className="flex flex-1 flex-col justify-between gap-6"
-            >
+            <div className="flex min-h-[236px] flex-col justify-between gap-5 rounded-xl border border-white/[0.06] bg-[#0e0e11] p-4 sm:min-h-[218px] sm:gap-6 sm:p-5">
               <div className="space-y-3">
                 <p className="text-sm leading-relaxed text-zinc-100 sm:text-base">
                   {selectedProject.summary}
@@ -602,9 +648,9 @@ export default function CareerTimeline() {
                   </a>
                 )}
               </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

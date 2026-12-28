@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Clock, CornerDownRight, Sparkles } from "lucide-react";
 import type { GalleryItem } from "./CircularGallery";
@@ -73,7 +73,7 @@ function ProjectsFolderButton({
       onClick={onClick}
       aria-expanded={isOpen}
       aria-label={isOpen ? "Close Projects folder" : "Open Projects folder"}
-      className="group relative flex w-[210px] shrink-0 flex-col items-start text-left focus:outline-none cursor-pointer sm:w-[228px]"
+      className="group relative flex w-[138px] shrink-0 flex-col items-start text-left focus:outline-none cursor-pointer sm:w-[190px] lg:w-[228px]"
       style={{ perspective: "900px" }}
     >
       <div className="relative aspect-[3.08/4.3] w-full">
@@ -219,6 +219,19 @@ function ProjectsFolderButton({
 export default function ProjectsFolderReveal() {
   const [stage, setStage] = useState<"closed" | "open" | "closing">("closed");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(min-width: 1024px)").matches
+      : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    setIsDesktop(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const isOpen = stage === "open";
   const isMounted = stage !== "closed";
@@ -238,32 +251,42 @@ export default function ProjectsFolderReveal() {
 
   return (
     <motion.div
-      className="relative grid items-start gap-10 lg:grid-cols-[235px_1fr] lg:gap-16"
+      className="relative grid items-start gap-6 sm:gap-8 lg:grid-cols-[235px_1fr] lg:gap-16"
       initial={false}
-      animate={{ y: isOpen ? -18 : 26 }}
+      animate={{ y: isDesktop ? (isOpen ? -18 : 26) : 0 }}
       transition={
         isOpen
           ? { duration: 0.92, ease: [0.32, 0, 0.18, 1] }
           : { duration: 0.85, ease: [0.32, 0, 0.18, 1] }
       }
     >
-      {/* Left side: Sideways Projects folder — smoothly glides up on open & back down on close */}
-      <div className="relative z-30 flex flex-col items-start gap-3 lg:pt-8">
+      {/* Left side: Compact row on mobile, vertical column with desktop glide on lg+ */}
+      <div className="relative z-30 flex flex-row items-center gap-5 lg:flex-col lg:items-start lg:gap-3 lg:pt-8">
         <ProjectsFolderButton isOpen={isMounted} onClick={handleToggle} />
-        <p className="font-mono text-[11px] text-zinc-500">
-          {isOpen
-            ? "Drag or scroll cards · click folder to close"
-            : stage === "closing"
-              ? "Tucking cards back in..."
-              : "Click folder to open"}
+        <p className="font-mono text-[11px] leading-relaxed text-zinc-500">
+          {isOpen ? (
+            <>
+              <span className="lg:hidden">Swipe cards · tap folder to close</span>
+              <span className="hidden lg:inline">
+                Drag or scroll cards · click folder to close
+              </span>
+            </>
+          ) : stage === "closing" ? (
+            "Tucking cards back in..."
+          ) : (
+            <>
+              <span className="lg:hidden">Tap folder to open</span>
+              <span className="hidden lg:inline">Click folder to open</span>
+            </>
+          )}
         </p>
       </div>
 
-      {/* Right side: Fixed min-height matching full open state so there's zero instant DOM snap */}
-      <div className="relative min-h-[560px] w-full sm:min-h-[572px]">
+      {/* Right side: Fixed min-height on desktop; responsive min-height on mobile */}
+      <div className="relative min-h-[450px] w-full sm:min-h-[540px] lg:min-h-[572px]">
         {isMounted && (
           <div className="relative flex flex-col">
-            <div className="relative h-[320px] w-full sm:h-[360px]">
+            <div className="relative h-[250px] w-full sm:h-[320px] lg:h-[360px]">
               <CircularGallery
                 items={PROJECT_ENTRIES}
                 bend={2.8}
@@ -351,8 +374,8 @@ export default function ProjectsFolderReveal() {
                 </AnimatePresence>
               </div>
 
-              {/* Inner recessed content box with generous fixed height so nothing ever fluctuates */}
-              <div className="relative flex h-[156px] flex-col justify-between gap-4 rounded-xl border border-white/[0.06] bg-[#0e0e11] p-4 sm:h-[142px]">
+              {/* Inner recessed content box: flexible min-height on mobile so nothing clips, fixed h-[142px] on sm+ */}
+              <div className="relative flex min-h-[168px] flex-col justify-between gap-4 rounded-xl border border-white/[0.06] bg-[#0e0e11] p-4 sm:h-[142px] sm:min-h-0">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={activeProject.id}

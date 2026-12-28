@@ -6,6 +6,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowDownRight,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   FolderOpen,
   Mail,
 } from "lucide-react";
@@ -228,7 +230,7 @@ export default function PortfolioShell() {
   }, [opened, section, goToSection]);
 
   return (
-    <main className="relative h-screen w-full overflow-hidden bg-[#070709] text-[#ececef]">
+    <main className="relative h-dvh w-full overflow-hidden bg-[#070709] text-[#ececef]">
       {/* Intro background: LightTunnel behind the 3D folder */}
       <AnimatePresence>
         {!opened && (
@@ -286,17 +288,17 @@ export default function PortfolioShell() {
 
       {/* Fixed minimal navigation */}
       <motion.div
-        className="relative z-10 flex h-screen flex-col"
+        className="relative z-10 flex h-dvh flex-col"
         initial={false}
         animate={{ opacity: opened ? 1 : 0 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       >
         <header className="relative z-30 shrink-0 border-b border-white/[0.07] bg-[#070709]/65 backdrop-blur-md">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 sm:px-10">
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:h-16 sm:px-10">
             <button
               type="button"
               onClick={() => goToSection(0)}
-              className="flex items-center gap-2 text-sm font-medium tracking-tight text-zinc-100 transition hover:text-white cursor-pointer"
+              className="flex shrink-0 items-center gap-2 text-sm font-medium tracking-tight text-zinc-100 transition hover:text-white cursor-pointer"
             >
               <FolderOpen
                 className="h-4 w-4 text-zinc-300"
@@ -305,7 +307,7 @@ export default function PortfolioShell() {
               <span>Dion</span>
             </button>
 
-            <nav className="flex items-center gap-5 text-xs font-medium text-zinc-400 sm:gap-7">
+            <nav className="flex items-center gap-3 text-[11px] font-medium whitespace-nowrap text-zinc-400 sm:gap-7 sm:text-xs">
               {SECTIONS.map((s) => (
                 <button
                   key={s.id}
@@ -315,14 +317,21 @@ export default function PortfolioShell() {
                     section === s.id ? "text-white" : "hover:text-white"
                   }`}
                 >
-                  {s.label}
+                  {s.id === 3 ? (
+                    <>
+                      <span className="sm:hidden">Contact</span>
+                      <span className="hidden sm:inline">{s.label}</span>
+                    </>
+                  ) : (
+                    s.label
+                  )}
                 </button>
               ))}
             </nav>
           </div>
         </header>
 
-        {/* Minimal right-edge section indicator */}
+        {/* Minimal right-edge section indicator (desktop/tablet) */}
         {opened && (
           <div
             className="fixed top-1/2 right-4 z-40 hidden -translate-y-1/2 flex-col items-center gap-3 sm:right-6 md:flex"
@@ -344,6 +353,48 @@ export default function PortfolioShell() {
           </div>
         )}
 
+        {/* Mobile bottom section switcher (md:hidden) */}
+        {opened && (
+          <div
+            className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2.5 rounded-full border border-white/12 bg-[#0d0d11]/88 px-2.5 py-1.5 backdrop-blur-md md:hidden"
+            aria-label="Mobile section controls"
+          >
+            <button
+              type="button"
+              aria-label="Previous section"
+              onClick={() => goToSection(section - 1, false)}
+              className="flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 transition hover:text-white active:scale-95 cursor-pointer"
+            >
+              <ChevronLeft className="h-4 w-4" suppressHydrationWarning />
+            </button>
+
+            <div className="flex items-center gap-2 px-1">
+              {SECTIONS.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  aria-label={`Go to ${s.label}`}
+                  onClick={() => goToSection(s.id)}
+                  className={`rounded-full transition-all cursor-pointer ${
+                    section === s.id
+                      ? "h-1.5 w-5 bg-white"
+                      : "h-1.5 w-1.5 bg-white/30"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              aria-label="Next section"
+              onClick={() => goToSection(section + 1, true)}
+              className="flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 transition hover:text-white active:scale-95 cursor-pointer"
+            >
+              <ChevronRight className="h-4 w-4" suppressHydrationWarning />
+            </button>
+          </div>
+        )}
+
         {/* Full-viewport animated stage holding the 3 sections */}
         <div className="relative flex-1 overflow-hidden">
           <AnimatePresence initial={false} custom={transitionVec}>
@@ -355,13 +406,13 @@ export default function PortfolioShell() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="absolute inset-0 flex items-center justify-center overflow-y-auto"
+                className="absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
-                <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-8 sm:px-10 lg:min-h-[540px] lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
-                  <div className="space-y-6 lg:-mt-10">
-                    <div className="space-y-4">
-                      <h1 className="min-h-[150px] text-4xl font-semibold tracking-[-0.03em] text-white sm:min-h-[210px] sm:text-6xl sm:leading-[1.06]">
+                <div className="relative mx-auto grid w-full max-w-6xl items-center gap-6 px-5 py-6 sm:px-10 lg:min-h-[540px] lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-8">
+                  <div className="space-y-5 sm:space-y-6 lg:-mt-10">
+                    <div className="space-y-3 sm:space-y-4">
+                      <h1 className="min-h-[118px] text-[34px] leading-[1.08] font-semibold tracking-[-0.03em] text-white sm:min-h-[210px] sm:text-6xl sm:leading-[1.06]">
                         Hey, I&apos;m Dion.
                         <br />
                         <span className="inline-block text-zinc-400">
@@ -385,7 +436,7 @@ export default function PortfolioShell() {
                           />
                         </span>
                       </h1>
-                      <p className="max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+                      <p className="max-w-xl text-[15px] leading-relaxed text-zinc-400 sm:text-lg">
                         A computer science student crafting local-first desktop
                         tools, Linux audio utilities, and interactive web
                         experiences—tinkering between Java, Python, and modern
@@ -418,7 +469,7 @@ export default function PortfolioShell() {
                   </div>
 
                   {/* Spacer column for right-side Lanyard */}
-                  <div className="relative h-[420px] w-full lg:pointer-events-none lg:h-[500px]">
+                  <div className="relative h-[310px] w-full sm:h-[400px] lg:pointer-events-none lg:h-[500px]">
                     {!isDesktop && (
                       <Lanyard
                         frontImage="/profile.jpg"
@@ -429,9 +480,9 @@ export default function PortfolioShell() {
                         finish="glossy"
                         orientation="portrait"
                         cornerRadius={0.28}
-                        size={0.62}
+                        size={0.68}
                         anchor="center"
-                        strapLength={0.48}
+                        strapLength={0.42}
                         strapWidth={0.65}
                         breeze={0.35}
                         interactive={true}
@@ -476,10 +527,10 @@ export default function PortfolioShell() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="absolute inset-0 flex items-center justify-center overflow-y-auto"
+                className="absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
-                <div className="mx-auto w-full max-w-6xl space-y-10 px-6 py-10 sm:px-10">
+                <div className="mx-auto w-full max-w-6xl space-y-6 px-5 py-5 sm:space-y-10 sm:px-10 sm:py-10">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div className="space-y-2">
                       <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-zinc-500">
@@ -516,10 +567,10 @@ export default function PortfolioShell() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="absolute inset-0 flex items-center justify-center overflow-y-auto"
+                className="absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
-                <div className="mx-auto w-full max-w-6xl space-y-10 px-6 py-10 sm:px-10">
+                <div className="mx-auto w-full max-w-6xl space-y-6 px-5 py-5 sm:space-y-10 sm:px-10 sm:py-10">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div className="space-y-2">
                       <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-zinc-500">
@@ -547,11 +598,11 @@ export default function PortfolioShell() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="absolute inset-0 flex items-center justify-center overflow-y-auto"
+                className="absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
-                <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10 sm:px-10">
-                  <div className="grid gap-10 rounded-2xl border border-white/10 bg-[#0b0b0e]/65 p-7 backdrop-blur-md lg:grid-cols-[1.15fr_0.85fr] lg:p-10">
+                <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-5 sm:gap-6 sm:px-10 sm:py-10">
+                  <div className="grid gap-6 rounded-2xl border border-white/10 bg-[#0b0b0e]/65 p-5 backdrop-blur-md sm:gap-10 sm:p-7 lg:grid-cols-[1.15fr_0.85fr] lg:p-10">
                     <div className="space-y-4">
                       <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-zinc-500">
                         03 / About
@@ -585,7 +636,7 @@ export default function PortfolioShell() {
                     </div>
                   </div>
 
-                  <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/15 bg-gradient-to-br from-[#141418]/85 to-[#09090c]/90 p-7 backdrop-blur-md sm:flex-row sm:items-center sm:p-10">
+                  <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/15 bg-gradient-to-br from-[#141418]/85 to-[#09090c]/90 p-5 backdrop-blur-md sm:flex-row sm:items-center sm:p-10">
                     <div className="space-y-2">
                       <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-zinc-500">
                         04 / Contact
