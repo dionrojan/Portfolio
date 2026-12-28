@@ -337,18 +337,21 @@ export default function CareerTimeline() {
   const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const markerRef = useRef<HTMLSpanElement>(null);
 
-  // On mobile, smoothly nudge the section down so the Career tree + description card sit clearly above the bottom dots
+  // On mobile, start cleanly at the top when entering Career, then gently scroll down after
+  // the zigzag transition finishes so both the tree and full description card are clearly visible.
   useEffect(() => {
     if (window.matchMedia("(min-width: 1024px)").matches) return;
+    const card = treeCardRef.current;
+    const scroller = card?.closest("section");
+    if (!card || !scroller) return;
+    scroller.scrollTop = 0;
+
     const timer = window.setTimeout(() => {
-      const card = treeCardRef.current;
-      const scroller = card?.closest("section");
-      if (!card || !scroller) return;
       const sRect = scroller.getBoundingClientRect();
       const cRect = card.getBoundingClientRect();
       const targetTop = Math.max(0, scroller.scrollTop + (cRect.top - sRect.top) - 14);
       scroller.scrollTo({ top: targetTop, behavior: "smooth" });
-    }, 520);
+    }, 1380);
     return () => window.clearTimeout(timer);
   }, []);
 

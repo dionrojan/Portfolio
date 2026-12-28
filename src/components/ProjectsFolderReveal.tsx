@@ -423,19 +423,19 @@ export default function ProjectsFolderReveal() {
                     </p>
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      {/* Minimal borderless dot-separated stack labels */}
-                      <div className="flex flex-wrap items-center font-mono text-[11px] leading-none text-zinc-400">
+                      {/* Minimal borderless stack labels — trailing separator keeps wrapped items flush-left aligned */}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 font-mono text-[11px] leading-none text-zinc-400">
                         {activeProject.tags.map((tag, i) => (
                           <span key={tag} className="inline-flex items-center">
-                            {i > 0 && (
+                            <span>{tag}</span>
+                            {i < activeProject.tags.length - 1 && (
                               <span
                                 aria-hidden="true"
-                                className="mx-2 text-zinc-600"
+                                className="ml-2 text-zinc-600"
                               >
                                 ·
                               </span>
                             )}
-                            <span>{tag}</span>
                           </span>
                         ))}
                       </div>
