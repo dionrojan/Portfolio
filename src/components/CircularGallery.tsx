@@ -133,9 +133,9 @@ type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLoc
 
 const DEFAULT_FONT = 'bold 30px Figtree';
 const DEFAULT_FONT_URL = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap';
-const SEGMENTS_X = 32;
-const SEGMENTS_Y = 24;
-const INTRO_SECONDS = 1.4;
+const SEGMENTS_X = 20;
+const SEGMENTS_Y = 14;
+const INTRO_SECONDS = 1.5;
 const WORLD_HEIGHT = 16.57;
 const CLASSES = {
   root: 'circular-gallery',
@@ -632,16 +632,17 @@ const CircularGallery = ({
         const arc = arcOf(targetX);
         const frame = focus > 0 ? openFrame(item) : activeFrame;
 
-        // Smooth single-layer parabolic launch directly out of the left folder opening
-        const introOrder = clamp((targetX + view.width * 0.5) / Math.max(spacing * 1.4, 1), 0, 3);
-        const flight = state.intro >= 1 ? 1 : ease(clamp((state.intro - introOrder * 0.09) / 0.68, 0, 1));
+        // Sequential one-card-at-a-time parabolic deal out of the left folder opening into the semicircle
+        const rankFromRight = clamp((view.width * 0.48 - targetX) / Math.max(spacing, 1), 0, 3);
+        const startAt = rankFromRight * 0.21;
+        const flight = state.intro >= 1 ? 1 : ease(clamp((state.intro - startAt) / 0.37, 0, 1));
         const originX = -view.width * 0.56;
         const archLift = state.intro >= 1 ? 0 : Math.sin(flight * Math.PI) * view.height * 0.22;
         const scaleIntro = mix(0.62, 1, flight);
         const x = mix(originX, targetX, flight);
         const y = mix(0, arc.y, flight) + archLift;
         const angle = mix(0.28, arc.angle, flight) * (1 - focus);
-        const shown = state.intro >= 1 ? 1 : clamp(flight * 1.6, 0, 1);
+        const shown = state.intro >= 1 ? 1 : clamp(flight * 1.8, 0, 1);
 
         const hover = state.hover.get(slot) || 0;
         const lift = 1 + hover * 0.04 * (1 - focus);
@@ -712,6 +713,7 @@ const CircularGallery = ({
         gl.uniform1f(u.uPad, blur * 1.6);
         gl.bindTexture(gl.TEXTURE_2D, blank);
         cards.forEach(card => {
+          if (card.alpha <= 0.005) return;
           place(card);
           gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
         });
@@ -719,6 +721,7 @@ const CircularGallery = ({
       gl.uniform1f(u.uShadow, 0);
       gl.uniform1f(u.uPad, 10 * ratio);
       cards.forEach(card => {
+        if (card.alpha <= 0.005) return;
         place(card);
         const entry = card.entry;
         gl.bindTexture(gl.TEXTURE_2D, entry.texture || blank);
