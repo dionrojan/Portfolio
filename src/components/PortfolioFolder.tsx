@@ -21,6 +21,8 @@ const FOLDER_WIDTH = 4.6;
 const HALF_W = FOLDER_WIDTH / 2;
 const BACK_HEIGHT = 3.08;
 const FRONT_HEIGHT = 2.48;
+const SHEET_W = FOLDER_WIDTH - 0.3;
+const SHEET_H = 2.08;
 
 function normalizeShapeUVs(
   geometry: THREE.ExtrudeGeometry,
@@ -116,7 +118,8 @@ export default function PortfolioFolder({
   const { viewport, camera } = useThree();
 
   const baseScale = useMemo(() => {
-    const fitWidth = (viewport.width * 0.78) / FOLDER_WIDTH;
+    const isPortrait = viewport.width < viewport.height;
+    const fitWidth = (viewport.width * (isPortrait ? 0.84 : 0.78)) / FOLDER_WIDTH;
     const fitHeight = (viewport.height * 0.68) / BACK_HEIGHT;
     return Math.min(1.05, fitWidth, fitHeight);
   }, [viewport.width, viewport.height]);
@@ -135,7 +138,7 @@ export default function PortfolioFolder({
       backTexture: createBackPlateTexture(),
       frontTexture: createFrontCoverTexture(),
       sheetTexture: createSheetTexture(FOLDER_CONTENT.sheetLabel, 0),
-      sheetGeo: new THREE.BoxGeometry(FOLDER_WIDTH - 0.3, 2.08, 0.014),
+      sheetGeo: new THREE.BoxGeometry(SHEET_W, SHEET_H, 0.014),
     };
   }, []);
 
@@ -162,20 +165,22 @@ export default function PortfolioFolder({
     const t = state.clock.getElapsedTime();
 
     if (isOpening) {
-      // Single deterministic timeline (~0.85s) so opening feels crisp & lag-free
-      openProgress.current = Math.min(1, openProgress.current + delta * 1.18);
+      // Aspect-adaptive opening (~0.88s): works cleanly on both wide desktop and vertical mobile
+      openProgress.current = Math.min(1, openProgress.current + delta * 1.14);
       const p = openProgress.current;
       const eased = easeOutCubic(p);
-      const liftEased = easeInOutCubic(Math.min(1, p * 1.05));
+      const liftEased = easeInOutCubic(Math.min(1, p * 1.1));
+      const expandT = easeInOutCubic(Math.max(0, Math.min(1, (p - 0.22) / 0.72)));
 
       if (rootRef.current) {
         rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, 0, 1 - Math.exp(-delta * 10));
         rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, 0, 1 - Math.exp(-delta * 10));
         rootRef.current.rotation.z = THREE.MathUtils.lerp(rootRef.current.rotation.z, 0, 1 - Math.exp(-delta * 10));
+        // Folder gently settles downward as the sheet rises & expands to match the viewport
         rootRef.current.position.y = THREE.MathUtils.lerp(
-          rootRef.current.position.y,
           -BACK_HEIGHT * 0.48 * baseScale,
-          1 - Math.exp(-delta * 10)
+          -BACK_HEIGHT * 0.72 * baseScale,
+          expandT
         );
         rootRef.current.scale.setScalar(baseScale);
       }
@@ -185,20 +190,28 @@ export default function PortfolioFolder({
         frontPivotRef.current.rotation.x = THREE.MathUtils.lerp(0.2, 1.85, eased);
       }
 
-      // Single sheet rises smoothly straight up & forward toward the viewer
+      // Sheet rises out of the folder pocket, then smoothly scales to the exact viewport aspect ratio
       if (sheetRef.current) {
-        sheetRef.current.position.y = THREE.MathUtils.lerp(1.36, 2.15, liftEased);
-        sheetRef.current.position.z = THREE.MathUtils.lerp(0.04, 1.35, liftEased);
+        const riseY = THREE.MathUtils.lerp(1.36, 1.86, Math.min(1, liftEased * 1.35));
+        const centerY = BACK_HEIGHT * 0.72;
+        sheetRef.current.position.y = THREE.MathUtils.lerp(riseY, centerY, expandT);
+        sheetRef.current.position.z = THREE.MathUtils.lerp(0.04, 1.25, expandT);
         sheetRef.current.rotation.z = THREE.MathUtils.lerp(sheetRef.current.rotation.z, 0, 1 - Math.exp(-delta * 12));
-        const sheetScale = THREE.MathUtils.lerp(1, 1.38, liftEased);
-        sheetRef.current.scale.set(sheetScale, sheetScale, 1);
+
+        const fullScaleX = (viewport.width * 1.18) / (SHEET_W * baseScale);
+        const fullScaleY = (viewport.height * 1.18) / (SHEET_H * baseScale);
+        sheetRef.current.scale.set(
+          THREE.MathUtils.lerp(1, Math.max(1.25, fullScaleX), expandT),
+          THREE.MathUtils.lerp(1, Math.max(1.25, fullScaleY), expandT),
+          1
+        );
       }
 
-      // Camera glides smoothly into the single rising sheet
-      camera.position.z = THREE.MathUtils.lerp(6.8, 3.85, liftEased);
-      camera.position.y = THREE.MathUtils.lerp(0.1, 0.42, liftEased);
+      // Subtle camera push without clipping horizontal edges on portrait phones
+      camera.position.z = THREE.MathUtils.lerp(6.8, 6.05, expandT);
+      camera.position.y = THREE.MathUtils.lerp(0.1, 0.0, expandT);
 
-      if (p >= 0.78 && !hasCompleted.current) {
+      if (p >= 0.82 && !hasCompleted.current) {
         hasCompleted.current = true;
         onOpenComplete();
       }
@@ -209,13 +222,16 @@ export default function PortfolioFolder({
     openProgress.current = 0;
 
     if (rootRef.current) {
+      const isPortrait = viewport.width < viewport.height;
       const floatY = Math.sin(t * 1.15) * 0.055;
       const targetY = -BACK_HEIGHT * 0.48 * baseScale + floatY;
       const pointerX = state.pointer.x;
       const pointerY = state.pointer.y;
 
-      const targetRotY = pointerX * 0.28 + Math.sin(t * 0.45) * 0.025;
-      const targetRotX = -pointerY * 0.16 + (hovered ? -0.04 : 0);
+      const idleYaw = Math.sin(t * 0.65) * (isPortrait ? 0.09 : 0.025);
+      const idlePitch = Math.cos(t * 0.5) * (isPortrait ? 0.04 : 0);
+      const targetRotY = pointerX * 0.28 + idleYaw;
+      const targetRotX = -pointerY * 0.16 + idlePitch + (hovered ? -0.04 : 0);
       const targetRotZ = -pointerX * 0.025;
       const damp = 1 - Math.exp(-delta * 7);
 
