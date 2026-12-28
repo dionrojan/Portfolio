@@ -232,12 +232,30 @@ export default function ProjectsFolderReveal({
       : true
   );
 
+  // Preload the 3 small card PNGs on section entry so tapping open never stalls on image decode
+  useEffect(() => {
+    PROJECT_ENTRIES.forEach((entry) => {
+      const img = new window.Image();
+      img.src = entry.image;
+      img.decode?.().catch(() => {});
+    });
+  }, []);
+
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
     setIsDesktop(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // Preload the 3 small card PNGs on section entry so tapping open never stalls on image decode
+  useEffect(() => {
+    PROJECT_ENTRIES.forEach((entry) => {
+      const img = new window.Image();
+      img.src = entry.image;
+      img.decode?.().catch(() => {});
+    });
   }, []);
 
   useEffect(() => {
@@ -273,7 +291,7 @@ export default function ProjectsFolderReveal({
       const eRect = el.getBoundingClientRect();
       const targetTop = Math.max(0, scroller.scrollTop + (eRect.top - sRect.top) - 14);
       scroller.scrollTo({ top: targetTop, behavior: "smooth" });
-    }, 180);
+    }, toTop ? 120 : 920);
   };
 
   const handleToggle = () => {
@@ -284,7 +302,7 @@ export default function ProjectsFolderReveal({
       }
       busyTimerRef.current = window.setTimeout(() => {
         onBusyChange?.(false);
-      }, 950);
+      }, 1250);
       setStage("open");
       scrollMobileSection(false);
     } else if (stage === "open") {
@@ -353,7 +371,8 @@ export default function ProjectsFolderReveal({
                 gap={0.28}
                 wave={0.85}
                 fadeEdges={0.14}
-                shadow={0.35}
+                shadow={isDesktop ? 0.35 : 0}
+                dpr={isDesktop ? 1.5 : 1.15}
                 grayscale={false}
                 showTitles={true}
                 snap={true}
@@ -365,18 +384,18 @@ export default function ProjectsFolderReveal({
               />
             </div>
 
-            {/* Nested dark-glass description card: slow synchronized slide-up from bottom & fixed height */}
+            {/* Nested dark-glass description card: slides up cleanly without heavy mobile blur compositing */}
             <motion.div
-              className="mt-3 rounded-2xl border border-white/[0.08] bg-[#16161a]/90 p-1.5 shadow-[0_24px_54px_rgba(0,0,0,0.65)] backdrop-blur-xl"
-              initial={{ opacity: 0, y: 48 }}
+              className="mt-3 rounded-2xl border border-white/[0.08] bg-[#16161a]/96 p-1.5 lg:bg-[#16161a]/90 lg:shadow-[0_24px_54px_rgba(0,0,0,0.65)] lg:backdrop-blur-xl"
+              initial={{ opacity: 0, y: 40 }}
               animate={{
                 opacity: isOpen ? 1 : 0,
-                y: isOpen ? 0 : 48,
+                y: isOpen ? 0 : 40,
               }}
               transition={
                 isOpen
-                  ? { duration: 0.92, delay: 0.2, ease: [0.32, 0, 0.18, 1] }
-                  : { duration: 0.65, ease: [0.32, 0, 0.18, 1] }
+                  ? { duration: 0.72, delay: 0.36, ease: [0.32, 0, 0.18, 1] }
+                  : { duration: 0.55, ease: [0.32, 0, 0.18, 1] }
               }
             >
               {/* Top header bar */}

@@ -135,7 +135,7 @@ const DEFAULT_FONT = 'bold 30px Figtree';
 const DEFAULT_FONT_URL = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap';
 const SEGMENTS_X = 20;
 const SEGMENTS_Y = 14;
-const INTRO_SECONDS = 1.5;
+const INTRO_SECONDS = 1.18;
 const WORLD_HEIGHT = 16.57;
 const CLASSES = {
   root: 'circular-gallery',
@@ -862,7 +862,7 @@ const CircularGallery = ({
         if (reduce) {
           state.intro = 0;
         } else {
-          state.intro = Math.max(0, state.intro - dt / 0.85);
+          state.intro = Math.max(0, state.intro - dt / 0.78);
         }
         if (state.intro <= 0.001) {
           state.intro = 0;
