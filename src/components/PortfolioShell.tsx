@@ -151,6 +151,7 @@ export default function PortfolioShell() {
     getTransitionVector(0, 1, true)
   );
   const [isDesktop, setIsDesktop] = useState(true);
+  const [isTransitioning, setIsTransitioning] = useState(false);
   const lockRef = useRef(false);
   const swipeRef = useRef<{ x: number; y: number; ignored: boolean } | null>(null);
 
@@ -169,10 +170,12 @@ export default function PortfolioShell() {
       const forward =
         explicitForward !== undefined ? explicitForward : wrapped > section;
       lockRef.current = true;
+      setIsTransitioning(true);
       setTransitionVec(getTransitionVector(section, wrapped, forward));
       setSection(wrapped);
       window.setTimeout(() => {
         lockRef.current = false;
+        setIsTransitioning(false);
       }, 1400);
     },
     [section]
@@ -428,7 +431,7 @@ export default function PortfolioShell() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="no-scrollbar absolute inset-0 flex items-start justify-center overflow-y-auto pt-0 pb-20 lg:items-center lg:pb-0"
+                className={`${isTransitioning ? "no-scrollbar " : ""}absolute inset-0 flex items-start justify-center overflow-y-auto pt-0 pb-20 lg:items-center lg:pb-0`}
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
                 <div className="relative mx-auto w-full max-w-6xl">
@@ -552,7 +555,7 @@ export default function PortfolioShell() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="no-scrollbar absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
+                className={`${isTransitioning ? "no-scrollbar " : ""}absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0`}
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
                 <div className="mx-auto w-full max-w-6xl space-y-6 px-5 py-5 sm:space-y-10 sm:px-10 sm:py-10">
@@ -592,7 +595,7 @@ export default function PortfolioShell() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="no-scrollbar absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
+                className={`${isTransitioning ? "no-scrollbar " : ""}absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0`}
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
                 <div className="mx-auto w-full max-w-6xl space-y-6 px-5 py-5 sm:space-y-10 sm:px-10 sm:py-10">
@@ -623,7 +626,7 @@ export default function PortfolioShell() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="no-scrollbar absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
+                className={`${isTransitioning ? "no-scrollbar " : ""}absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0`}
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
                 <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-5 sm:gap-6 sm:px-10 sm:py-10">

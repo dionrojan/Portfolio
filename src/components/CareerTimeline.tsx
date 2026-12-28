@@ -331,10 +331,26 @@ export default function CareerTimeline() {
   const [active, setActive] = useState<string>(sequence[0].value);
 
   const navRef = useRef<HTMLElement>(null);
+  const treeCardRef = useRef<HTMLDivElement>(null);
   const treeScrollRef = useRef<HTMLDivElement>(null);
   const heads = useRef<(HTMLButtonElement | null)[]>([]);
   const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const markerRef = useRef<HTMLSpanElement>(null);
+
+  // On mobile, smoothly nudge the section down so the Career tree + description card sit clearly above the bottom dots
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) return;
+    const timer = window.setTimeout(() => {
+      const card = treeCardRef.current;
+      const scroller = card?.closest("section");
+      if (!card || !scroller) return;
+      const sRect = scroller.getBoundingClientRect();
+      const cRect = card.getBoundingClientRect();
+      const targetTop = Math.max(0, scroller.scrollTop + (cRect.top - sRect.top) - 14);
+      scroller.scrollTo({ top: targetTop, behavior: "smooth" });
+    }, 520);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Smoothly center the currently selected semester item inside the tree viewport
   useEffect(() => {
@@ -437,10 +453,10 @@ export default function CareerTimeline() {
     <div className="grid items-start gap-5 sm:gap-7 lg:grid-cols-[310px_1fr] lg:gap-14">
       {/* Borderless frosted blur behind the original flowing BranchedMenu tree */}
       <div
-        ref={treeScrollRef}
-        className="relative z-10 max-h-[34vh] w-full overflow-y-auto rounded-2xl bg-[#09090c]/58 p-4 backdrop-blur-xl sm:max-h-[48vh] lg:max-h-[60vh] lg:p-5"
+        ref={treeCardRef}
+        className="relative z-10 w-full rounded-2xl bg-[#09090c]/58 p-4 backdrop-blur-xl lg:p-5"
       >
-        <div className="mb-3 flex items-center justify-between gap-2 pl-1">
+        <div className="mb-2 flex items-center justify-between gap-2 pl-1">
           <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
             {stepIndex + 1} / {sequence.length}
           </span>
@@ -463,6 +479,16 @@ export default function CareerTimeline() {
           </button>
         </div>
 
+        <div
+          ref={treeScrollRef}
+          className="no-scrollbar max-h-[30vh] overflow-y-auto py-3 sm:max-h-[42vh] lg:max-h-[54vh]"
+          style={{
+            maskImage:
+              "linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)",
+          }}
+        >
         <nav
           ref={navRef}
           aria-label="Career semester timeline"
@@ -601,6 +627,7 @@ export default function CareerTimeline() {
             );
           })}
         </nav>
+        </div>
       </div>
 
       {/* Right column: Zigzag shrink-slide-expand stage matching PortfolioShell sections */}
