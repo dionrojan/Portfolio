@@ -216,11 +216,16 @@ function ProjectsFolderButton({
   );
 }
 
-export default function ProjectsFolderReveal() {
+export default function ProjectsFolderReveal({
+  onBusyChange,
+}: {
+  onBusyChange?: (busy: boolean) => void;
+}) {
   const [stage, setStage] = useState<"closed" | "open" | "closing">("closed");
   const [activeIndex, setActiveIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollTimerRef = useRef<number | null>(null);
+  const busyTimerRef = useRef<number | null>(null);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== "undefined"
       ? window.matchMedia("(min-width: 1024px)").matches
@@ -240,8 +245,12 @@ export default function ProjectsFolderReveal() {
       if (scrollTimerRef.current !== null) {
         window.clearTimeout(scrollTimerRef.current);
       }
+      if (busyTimerRef.current !== null) {
+        window.clearTimeout(busyTimerRef.current);
+      }
+      onBusyChange?.(false);
     };
-  }, []);
+  }, [onBusyChange]);
 
   const isOpen = stage === "open";
   const isMounted = stage !== "closed";
@@ -269,9 +278,20 @@ export default function ProjectsFolderReveal() {
 
   const handleToggle = () => {
     if (stage === "closed") {
+      onBusyChange?.(true);
+      if (busyTimerRef.current !== null) {
+        window.clearTimeout(busyTimerRef.current);
+      }
+      busyTimerRef.current = window.setTimeout(() => {
+        onBusyChange?.(false);
+      }, 950);
       setStage("open");
       scrollMobileSection(false);
     } else if (stage === "open") {
+      if (busyTimerRef.current !== null) {
+        window.clearTimeout(busyTimerRef.current);
+      }
+      onBusyChange?.(true);
       setStage("closing");
       scrollMobileSection(true);
     }
@@ -279,6 +299,7 @@ export default function ProjectsFolderReveal() {
 
   const handleCloseComplete = () => {
     setStage("closed");
+    onBusyChange?.(false);
   };
 
   return (

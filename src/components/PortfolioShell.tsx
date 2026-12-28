@@ -153,6 +153,7 @@ export default function PortfolioShell() {
   const [isDesktop, setIsDesktop] = useState(true);
   const [showLanyard, setShowLanyard] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [isProjectsBusy, setIsProjectsBusy] = useState(false);
   const lockRef = useRef(false);
   const swipeRef = useRef<{ x: number; y: number; ignored: boolean } | null>(null);
 
@@ -281,12 +282,14 @@ export default function PortfolioShell() {
       >
         {opened && (
           <GridRiseBackground
-            gridSize={18}
+            gridSize={isDesktop ? 18 : 12}
+            dpr={isDesktop ? [1, 1.25] : 1}
             accentColor="#f4f4f6"
             midColor="#52525b"
             baseColor="#070709"
             maxHeight={1.65}
             interactive={true}
+            paused={isTransitioning || isProjectsBusy}
           />
         )}
       </motion.div>
@@ -593,7 +596,7 @@ export default function PortfolioShell() {
                     </a>
                   </div>
 
-                  <ProjectsFolderReveal />
+                  <ProjectsFolderReveal onBusyChange={setIsProjectsBusy} />
                 </div>
               </motion.section>
             )}
