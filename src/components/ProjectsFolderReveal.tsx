@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Clock, CornerDownRight, Sparkles } from "lucide-react";
 import type { GalleryItem } from "./CircularGallery";
@@ -73,7 +73,7 @@ function ProjectsFolderButton({
       onClick={onClick}
       aria-expanded={isOpen}
       aria-label={isOpen ? "Close Projects folder" : "Open Projects folder"}
-      className="group relative flex w-[138px] shrink-0 flex-col items-start text-left focus:outline-none cursor-pointer sm:w-[190px] lg:w-[228px]"
+      className="group relative flex w-[124px] shrink-0 flex-col items-start text-left focus:outline-none cursor-pointer sm:w-[190px] lg:w-[228px]"
       style={{ perspective: "900px" }}
     >
       <div className="relative aspect-[3.08/4.3] w-full">
@@ -196,16 +196,16 @@ function ProjectsFolderButton({
             />
           </svg>
 
-          <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 pr-8">
-            <div className="pt-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400">
+          <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 pr-5 sm:p-4 sm:pr-7 lg:p-5 lg:pr-8">
+            <div className="pt-1.5 sm:pt-3 lg:pt-4">
+              <p className="font-mono text-[8px] uppercase tracking-[0.22em] text-zinc-400 sm:text-[9px] lg:text-[10px]">
                 Dion
               </p>
-              <p className="mt-1.5 text-[28px] font-bold tracking-[-0.04em] text-[#ececef]">
+              <p className="mt-0.5 text-[17px] font-bold tracking-[-0.04em] text-[#ececef] sm:mt-1 sm:text-[23px] lg:mt-1.5 lg:text-[28px]">
                 Projects
               </p>
             </div>
-            <div className="flex items-center justify-between font-mono text-[10px] text-zinc-500">
+            <div className="flex items-center justify-between font-mono text-[8px] text-zinc-500 sm:text-[9px] lg:text-[10px]">
               <span>{isOpen ? "Close" : "Open"}</span>
               <span>2026</span>
             </div>
@@ -219,6 +219,8 @@ function ProjectsFolderButton({
 export default function ProjectsFolderReveal() {
   const [stage, setStage] = useState<"closed" | "open" | "closing">("closed");
   const [activeIndex, setActiveIndex] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const scrollTimerRef = useRef<number | null>(null);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== "undefined"
       ? window.matchMedia("(min-width: 1024px)").matches
@@ -233,15 +235,45 @@ export default function ProjectsFolderReveal() {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (scrollTimerRef.current !== null) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
+    };
+  }, []);
+
   const isOpen = stage === "open";
   const isMounted = stage !== "closed";
   const activeProject = PROJECT_ENTRIES[activeIndex] ?? PROJECT_ENTRIES[0];
 
+  const scrollMobileSection = (toTop: boolean) => {
+    if (isDesktop) return;
+    if (scrollTimerRef.current !== null) {
+      window.clearTimeout(scrollTimerRef.current);
+    }
+    scrollTimerRef.current = window.setTimeout(() => {
+      const el = rootRef.current;
+      const scroller = el?.closest("section");
+      if (!el || !scroller) return;
+      if (toTop) {
+        scroller.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      const sRect = scroller.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      const targetTop = Math.max(0, scroller.scrollTop + (eRect.top - sRect.top) - 14);
+      scroller.scrollTo({ top: targetTop, behavior: "smooth" });
+    }, 180);
+  };
+
   const handleToggle = () => {
     if (stage === "closed") {
       setStage("open");
+      scrollMobileSection(false);
     } else if (stage === "open") {
       setStage("closing");
+      scrollMobileSection(true);
     }
   };
 
@@ -251,7 +283,8 @@ export default function ProjectsFolderReveal() {
 
   return (
     <motion.div
-      className="relative grid items-start gap-6 sm:gap-8 lg:grid-cols-[235px_1fr] lg:gap-16"
+      ref={rootRef}
+      className="relative grid items-start gap-4 sm:gap-8 lg:grid-cols-[235px_1fr] lg:gap-16"
       initial={false}
       animate={{ y: isDesktop ? (isOpen ? -18 : 26) : 0 }}
       transition={
@@ -261,9 +294,9 @@ export default function ProjectsFolderReveal() {
       }
     >
       {/* Left side: Compact row on mobile, vertical column with desktop glide on lg+ */}
-      <div className="relative z-30 flex flex-row items-center gap-5 lg:flex-col lg:items-start lg:gap-3 lg:pt-8">
+      <div className="relative z-30 flex flex-row items-center gap-4 lg:flex-col lg:items-start lg:gap-3 lg:pt-8">
         <ProjectsFolderButton isOpen={isMounted} onClick={handleToggle} />
-        <p className="font-mono text-[11px] leading-relaxed text-zinc-500">
+        <p className="font-mono text-[11px] leading-relaxed text-zinc-400 lg:text-zinc-500">
           {isOpen ? (
             <>
               <span className="lg:hidden">Swipe cards · tap folder to close</span>
@@ -283,10 +316,10 @@ export default function ProjectsFolderReveal() {
       </div>
 
       {/* Right side: Fixed min-height on desktop; responsive min-height on mobile */}
-      <div className="relative min-h-[450px] w-full sm:min-h-[540px] lg:min-h-[572px]">
+      <div className="relative min-h-[430px] w-full sm:min-h-[540px] lg:min-h-[572px]">
         {isMounted && (
           <div className="relative flex flex-col">
-            <div className="relative h-[250px] w-full sm:h-[320px] lg:h-[360px]">
+            <div className="relative h-[228px] w-full sm:h-[320px] lg:h-[360px]">
               <CircularGallery
                 items={PROJECT_ENTRIES}
                 bend={2.8}

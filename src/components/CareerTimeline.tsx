@@ -331,8 +331,28 @@ export default function CareerTimeline() {
   const [active, setActive] = useState<string>(sequence[0].value);
 
   const navRef = useRef<HTMLElement>(null);
+  const treeScrollRef = useRef<HTMLDivElement>(null);
   const heads = useRef<(HTMLButtonElement | null)[]>([]);
+  const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const markerRef = useRef<HTMLSpanElement>(null);
+
+  // Smoothly center the currently selected semester item inside the tree viewport
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const container = treeScrollRef.current;
+      const btn = itemRefs.current[active];
+      if (!container || !btn) return;
+      const cRect = container.getBoundingClientRect();
+      const bRect = btn.getBoundingClientRect();
+      const currentOffset = bRect.top - cRect.top + container.scrollTop;
+      const targetTop = Math.max(
+        0,
+        currentOffset - cRect.height / 2 + bRect.height / 2
+      );
+      container.scrollTo({ top: targetTop, behavior: "smooth" });
+    }, 240);
+    return () => window.clearTimeout(timer);
+  }, [active, open]);
 
   // Automatic step-by-step cycling through every semester & item
   useEffect(() => {
@@ -416,7 +436,10 @@ export default function CareerTimeline() {
   return (
     <div className="grid items-start gap-5 sm:gap-7 lg:grid-cols-[310px_1fr] lg:gap-14">
       {/* Borderless frosted blur behind the original flowing BranchedMenu tree */}
-      <div className="relative z-10 max-h-[34vh] w-full overflow-y-auto rounded-2xl bg-[#09090c]/58 p-4 backdrop-blur-xl sm:max-h-[48vh] lg:max-h-[60vh] lg:p-5">
+      <div
+        ref={treeScrollRef}
+        className="relative z-10 max-h-[34vh] w-full overflow-y-auto rounded-2xl bg-[#09090c]/58 p-4 backdrop-blur-xl sm:max-h-[48vh] lg:max-h-[60vh] lg:p-5"
+      >
         <div className="mb-3 flex items-center justify-between gap-2 pl-1">
           <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
             {stepIndex + 1} / {sequence.length}
@@ -551,6 +574,9 @@ export default function CareerTimeline() {
                         return (
                           <button
                             key={kid.value}
+                            ref={(el) => {
+                              itemRefs.current[kid.value] = el;
+                            }}
                             type="button"
                             data-active={isActive ? "" : undefined}
                             tabIndex={isOpen ? 0 : -1}
