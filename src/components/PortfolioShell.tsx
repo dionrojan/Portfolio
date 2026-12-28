@@ -33,6 +33,10 @@ const Lanyard = dynamic(() => import("./Lanyard"), {
   ssr: false,
 });
 
+const DevPerfMonitor = dynamic(() => import("./DevPerfMonitor"), {
+  ssr: false,
+});
+
 const FolderIntro = dynamic(() => import("./FolderIntro"), {
   ssr: false,
   loading: () => (
@@ -165,15 +169,16 @@ export default function PortfolioShell() {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // Stagger Lanyard mount slightly after folder opens so WebGL shader compilation never stalls frames
+  // Stagger Lanyard mount after folder opens AND after returning to Intro so
+  // page transition + PBR/physics setup never compete on the same frames.
   useEffect(() => {
-    if (!opened) {
+    if (!opened || section !== 0 || isTransitioning) {
       setShowLanyard(false);
       return;
     }
     const timer = window.setTimeout(() => setShowLanyard(true), 180);
     return () => window.clearTimeout(timer);
-  }, [opened]);
+  }, [opened, section, isTransitioning]);
 
   const goToSection = useCallback(
     (nextIndex: number, explicitForward?: boolean) => {
@@ -193,7 +198,8 @@ export default function PortfolioShell() {
     [section]
   );
 
-  // Always land cleanly at section 0 (Intro) when opening the folder
+  // Always land cleanly at section 0 (Intro) when opening the folder, pausing GridRise briefly
+  // so the FolderIntro exit + GridRise fade-in + Lanyard mount never compete on frames.
   const handleOpenPortfolio = () => {
     if (window.location.hash) {
       window.history.replaceState(null, "", window.location.pathname);
@@ -201,7 +207,11 @@ export default function PortfolioShell() {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     setTransitionVec(getTransitionVector(0, 1, true));
     setSection(0);
+    setIsTransitioning(true);
     setOpened(true);
+    window.setTimeout(() => {
+      setIsTransitioning(false);
+    }, 680);
   };
 
   // Smooth looping wheel & arrow-key navigation across the 3 full-viewport sections
@@ -258,10 +268,13 @@ export default function PortfolioShell() {
             <LightTunnel
               cableColor="#c8cdd9"
               pulseColor="#ffffff"
-              speed={0.1}
+              speed={isDesktop ? 0.1 : 0.08}
               pulseSpeed={2}
               pulseDensity={0.5}
-              cableCount={isDesktop ? 56 : 36}
+              cableCount={isDesktop ? 56 : 28}
+              dpr={isDesktop ? 1.25 : 0.85}
+              grain={isDesktop}
+              glow={isDesktop ? 1 : 0.7}
               brightness={0.95}
               opacity={0.85}
               mouseInteraction={true}
@@ -301,6 +314,29 @@ export default function PortfolioShell() {
           <FolderIntro key="intro" onOpened={handleOpenPortfolio} />
         )}
       </AnimatePresence>
+
+      {/* Local dev-only desktop performance bar (never shown on phones or Vercel production) */}
+      {process.env.NODE_ENV === "development" && isDesktop && (
+        <DevPerfMonitor
+          areaLabel={!opened ? "Folder Intro" : (SECTIONS[section]?.label ?? "Intro")}
+          gridState={
+            !opened
+              ? "off"
+              : isTransitioning || isProjectsBusy
+                ? "paused"
+                : "active"
+          }
+          foregroundWebGL={
+            !opened
+              ? "Folder + Tunnel"
+              : section === 0 && showLanyard
+                ? "Lanyard"
+                : section === 1
+                  ? "CircularGallery"
+                  : "None"
+          }
+        />
+      )}
 
       {/* Fixed minimal navigation */}
       <motion.div

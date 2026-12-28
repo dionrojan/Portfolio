@@ -12,13 +12,6 @@ interface FolderIntroProps {
 
 export default function FolderIntro({ onOpened }: FolderIntroProps) {
   const [isOpening, setIsOpening] = useState(false);
-  const [dprCap, setDprCap] = useState<number | [number, number]>([1, 1.25]);
-
-  useEffect(() => {
-    if (window.matchMedia("(max-width: 767px)").matches) {
-      setDprCap(1);
-    }
-  }, []);
 
   const handleOpen = useCallback(() => {
     setIsOpening(true);
@@ -59,7 +52,7 @@ export default function FolderIntro({ onOpened }: FolderIntroProps) {
       {/* 3D WebGL Canvas */}
       <div className="relative h-full w-full touch-none">
         <Canvas
-          dpr={dprCap}
+          dpr={[1, 2]}
           camera={{ position: [0, 0.1, 6.8], fov: 38, near: 0.1, far: 50 }}
           gl={{
             antialias: true,

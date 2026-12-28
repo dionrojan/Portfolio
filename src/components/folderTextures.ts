@@ -74,7 +74,7 @@ export function createFrontCoverTexture(): THREE.CanvasTexture {
   ctx.fillText(FOLDER_CONTENT.subtitle, 118, 445);
 
   // Main "Portfolio" bold wordmark
-  ctx.fillStyle = "#e6e6e8";
+  ctx.fillStyle = "#f4f4f6";
   ctx.font = '700 326px "Geist", "Inter", system-ui, -apple-system, sans-serif';
   ctx.letterSpacing = "-12px";
   ctx.fillText(FOLDER_CONTENT.title, 108, 745);
@@ -82,13 +82,13 @@ export function createFrontCoverTexture(): THREE.CanvasTexture {
 
   // Subtle year bottom-right
   ctx.textAlign = "right";
-  ctx.fillStyle = "rgba(220, 222, 228, 0.58)";
+  ctx.fillStyle = "rgba(232, 234, 240, 0.68)";
   ctx.font = '400 44px "Geist Mono", "Inter", monospace, sans-serif';
   ctx.fillText(FOLDER_CONTENT.year, width - 110, height - 92);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = 16;
   texture.needsUpdate = true;
   return texture;
 }

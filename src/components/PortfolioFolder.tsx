@@ -119,7 +119,7 @@ export default function PortfolioFolder({
 
   const baseScale = useMemo(() => {
     const isPortrait = viewport.width < viewport.height;
-    const fitWidth = (viewport.width * (isPortrait ? 0.84 : 0.78)) / FOLDER_WIDTH;
+    const fitWidth = (viewport.width * (isPortrait ? 0.72 : 0.78)) / FOLDER_WIDTH;
     const fitHeight = (viewport.height * 0.68) / BACK_HEIGHT;
     return Math.min(1.05, fitWidth, fitHeight);
   }, [viewport.width, viewport.height]);

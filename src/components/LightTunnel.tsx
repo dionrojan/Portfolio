@@ -78,7 +78,7 @@ void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * uResolution - uCenter) / uScale;
   float depth = -log(max(length(p), 1e-5));
   vec2 q = p;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 3; i++) {
     q = p - bendAt(depth);
     depth = -log(max(length(q), 1e-5));
   }
