@@ -6,8 +6,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowDownRight,
   ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
   FolderOpen,
   Mail,
 } from "lucide-react";
@@ -154,6 +152,7 @@ export default function PortfolioShell() {
   );
   const [isDesktop, setIsDesktop] = useState(true);
   const lockRef = useRef(false);
+  const swipeRef = useRef<{ x: number; y: number; ignored: boolean } | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -353,50 +352,73 @@ export default function PortfolioShell() {
           </div>
         )}
 
-        {/* Mobile bottom section switcher (md:hidden) */}
+        {/* Mobile minimal bottom dot indicator (md:hidden — navigate via right-to-left swipe) */}
         {opened && (
           <div
-            className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2.5 rounded-full border border-white/12 bg-[#0d0d11]/88 px-2.5 py-1.5 backdrop-blur-md md:hidden"
-            aria-label="Mobile section controls"
+            className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-[#0d0d11]/80 px-3 py-2 backdrop-blur-md md:hidden"
+            aria-label="Section navigation"
           >
-            <button
-              type="button"
-              aria-label="Previous section"
-              onClick={() => goToSection(section - 1, false)}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 transition hover:text-white active:scale-95 cursor-pointer"
-            >
-              <ChevronLeft className="h-4 w-4" suppressHydrationWarning />
-            </button>
-
-            <div className="flex items-center gap-2 px-1">
-              {SECTIONS.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  aria-label={`Go to ${s.label}`}
-                  onClick={() => goToSection(s.id)}
-                  className={`rounded-full transition-all cursor-pointer ${
-                    section === s.id
-                      ? "h-1.5 w-5 bg-white"
-                      : "h-1.5 w-1.5 bg-white/30"
-                  }`}
-                />
-              ))}
-            </div>
-
-            <button
-              type="button"
-              aria-label="Next section"
-              onClick={() => goToSection(section + 1, true)}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 transition hover:text-white active:scale-95 cursor-pointer"
-            >
-              <ChevronRight className="h-4 w-4" suppressHydrationWarning />
-            </button>
+            {SECTIONS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-label={`Go to ${s.label}`}
+                onClick={() => goToSection(s.id)}
+                className={`rounded-full transition-all cursor-pointer ${
+                  section === s.id
+                    ? "h-1.5 w-5 bg-white"
+                    : "h-1.5 w-1.5 bg-white/30"
+                }`}
+              />
+            ))}
           </div>
         )}
 
-        {/* Full-viewport animated stage holding the 3 sections */}
-        <div className="relative flex-1 overflow-hidden">
+        {/* Full-viewport animated stage holding the 4 sections (with touch swipe on mobile) */}
+        <div
+          className="relative flex-1 overflow-hidden"
+          onTouchStart={(e) => {
+            if (!opened || e.touches.length !== 1) {
+              swipeRef.current = null;
+              return;
+            }
+            const target = e.target as HTMLElement | null;
+            const ignored = Boolean(
+              target?.closest(".circular-gallery") ||
+                document.querySelector('[data-lanyard-grabbing="1"]')
+            );
+            swipeRef.current = {
+              x: e.touches[0].clientX,
+              y: e.touches[0].clientY,
+              ignored,
+            };
+          }}
+          onTouchMove={() => {
+            if (
+              swipeRef.current &&
+              !swipeRef.current.ignored &&
+              document.querySelector('[data-lanyard-grabbing="1"]')
+            ) {
+              swipeRef.current.ignored = true;
+            }
+          }}
+          onTouchEnd={(e) => {
+            const start = swipeRef.current;
+            swipeRef.current = null;
+            if (!opened || !start || start.ignored || e.changedTouches.length !== 1) {
+              return;
+            }
+            if (document.querySelector('[data-lanyard-grabbing="1"]')) return;
+            const dx = e.changedTouches[0].clientX - start.x;
+            const dy = e.changedTouches[0].clientY - start.y;
+            if (Math.abs(dx) < 54 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
+            if (dx < 0) {
+              goToSection(section + 1, true);
+            } else {
+              goToSection(section - 1, false);
+            }
+          }}
+        >
           <AnimatePresence initial={false} custom={transitionVec}>
             {opened && section === 0 && (
               <motion.section
@@ -406,71 +428,76 @@ export default function PortfolioShell() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="absolute inset-0 flex items-start justify-center overflow-y-auto pt-2 pb-20 lg:items-center lg:pt-0 lg:pb-0"
+                className="absolute inset-0 flex items-start justify-center overflow-y-auto pt-0 pb-20 lg:items-center lg:pb-0"
                 style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
               >
-                <div className="relative mx-auto grid w-full max-w-6xl items-center gap-6 px-5 py-6 sm:px-10 lg:min-h-[540px] lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-8">
-                  <div className="space-y-5 sm:space-y-6 lg:-mt-10">
-                    <div className="space-y-3 sm:space-y-4">
-                      <h1 className="min-h-[118px] text-[34px] leading-[1.08] font-semibold tracking-[-0.03em] text-white sm:min-h-[210px] sm:text-6xl sm:leading-[1.06]">
-                        Hey, I&apos;m Dion.
-                        <br />
-                        <span className="inline-block text-zinc-400">
-                          <TextType
-                            key="hero-slogan"
-                            as="span"
-                            text={[
-                              "I turn ideas into\nworking software.",
-                              "Less bloat.\nMore craft.",
-                              "Local-first tools\n& web experiences.",
-                            ]}
-                            typingSpeed={46}
-                            deletingSpeed={26}
-                            pauseDuration={2200}
-                            initialDelay={620}
-                            cursorStyle="bar"
-                            cursorColor="#ececef"
-                            typeEffect="fade"
-                            loop={true}
-                            mistakes={0.18}
+                <div className="relative mx-auto w-full max-w-6xl">
+                  <div className="relative z-20 mx-auto grid w-full items-center gap-6 px-5 pt-7 pb-6 pointer-events-none sm:px-10 lg:pointer-events-auto lg:min-h-[540px] lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-8">
+                    <div className="space-y-5 sm:space-y-6 lg:-mt-10">
+                      <div className="space-y-3 sm:space-y-4">
+                        <h1 className="min-h-[118px] text-[34px] leading-[1.08] font-semibold tracking-[-0.03em] text-white sm:min-h-[210px] sm:text-6xl sm:leading-[1.06]">
+                          Hey, I&apos;m Dion.
+                          <br />
+                          <span className="inline-block text-zinc-400">
+                            <TextType
+                              key="hero-slogan"
+                              as="span"
+                              text={[
+                                "I turn ideas into\nworking software.",
+                                "Less bloat.\nMore craft.",
+                                "Local-first tools\n& web experiences.",
+                              ]}
+                              typingSpeed={46}
+                              deletingSpeed={26}
+                              pauseDuration={2200}
+                              initialDelay={620}
+                              cursorStyle="bar"
+                              cursorColor="#ececef"
+                              typeEffect="fade"
+                              loop={true}
+                              mistakes={0.18}
+                            />
+                          </span>
+                        </h1>
+                        <p className="max-w-xl text-[15px] leading-relaxed text-zinc-400 sm:text-lg">
+                          A computer science student crafting local-first desktop
+                          tools, Linux audio utilities, and interactive web
+                          experiences—tinkering between Java, Python, and modern
+                          React.
+                        </p>
+                      </div>
+
+                      <div className="pointer-events-auto relative z-20 flex flex-wrap items-center gap-3.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => goToSection(1)}
+                          className="inline-flex h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-5 text-[14px] font-medium text-[#09090b] transition hover:bg-zinc-200 active:scale-[0.965]"
+                        >
+                          View Projects
+                          <ArrowDownRight
+                            className="h-4 w-4"
+                            suppressHydrationWarning
                           />
-                        </span>
-                      </h1>
-                      <p className="max-w-xl text-[15px] leading-relaxed text-zinc-400 sm:text-lg">
-                        A computer science student crafting local-first desktop
-                        tools, Linux audio utilities, and interactive web
-                        experiences—tinkering between Java, Python, and modern
-                        React.
-                      </p>
+                        </button>
+                        <a
+                          href="https://github.com/dionrojan"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex h-[46px] items-center justify-center gap-2 rounded-[15px] bg-[#242426] px-5 text-[14px] font-medium leading-none tracking-[-0.02em] text-[#fafafa] transition-[background-color,transform] duration-150 hover:bg-[#2e2e32] active:scale-[0.965]"
+                        >
+                          <GitHubIcon className="h-4 w-4" />
+                          GitHub
+                        </a>
+                      </div>
                     </div>
 
-                    <div className="relative z-20 flex flex-wrap items-center gap-3.5 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => goToSection(1)}
-                        className="inline-flex h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-5 text-[14px] font-medium text-[#09090b] transition hover:bg-zinc-200 active:scale-[0.965]"
-                      >
-                        View Projects
-                        <ArrowDownRight
-                          className="h-4 w-4"
-                          suppressHydrationWarning
-                        />
-                      </button>
-                      <a
-                        href="https://github.com/dionrojan"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex h-[46px] items-center justify-center gap-2 rounded-[15px] bg-[#242426] px-5 text-[14px] font-medium leading-none tracking-[-0.02em] text-[#fafafa] transition-[background-color,transform] duration-150 hover:bg-[#2e2e32] active:scale-[0.965]"
-                      >
-                        <GitHubIcon className="h-4 w-4" />
-                        GitHub
-                      </a>
-                    </div>
+                    {/* Spacer below buttons on mobile & on right column on desktop */}
+                    <div className="pointer-events-none h-[300px] w-full sm:h-[360px] lg:h-[500px]" />
                   </div>
 
-                  {/* Spacer column for right-side Lanyard */}
-                  <div className="relative h-[310px] w-full sm:h-[400px] lg:pointer-events-none lg:h-[500px]">
-                    {!isDesktop && (
+                  {/* Mobile Lanyard anchored at top under navbar; strap runs behind hero text & buttons */}
+                  {!isDesktop && (
+                    <div className="pointer-events-auto absolute inset-x-0 top-0 z-10 h-[690px] sm:h-[780px]">
                       <Lanyard
                         frontImage="/profile.jpg"
                         imageFit="cover"
@@ -480,18 +507,16 @@ export default function PortfolioShell() {
                         finish="glossy"
                         orientation="portrait"
                         cornerRadius={0.28}
-                        size={0.68}
+                        size={0.34}
                         anchor="center"
-                        strapLength={0.42}
-                        strapWidth={0.65}
+                        strapLength={1.22}
+                        strapWidth={0.62}
                         breeze={0.35}
                         interactive={true}
                         intro={true}
                       />
-                    )}
-                  </div>
-
-                  {/* Full-width desktop Lanyard layer moved to section root so strap anchors to navbar */}
+                    </div>
+                  )}
                 </div>
 
                 {/* Desktop Lanyard anchored directly to top edge under navbar */}
