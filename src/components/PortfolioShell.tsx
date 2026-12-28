@@ -645,9 +645,14 @@ export default function PortfolioShell() {
                         Want to collaborate or chat?
                       </h2>
                       <p className="max-w-lg text-sm text-zinc-400">
-                        Check out my code on GitHub or drop a message. (We can
-                        wire up your real email address or a contact form
-                        whenever you&apos;re ready.)
+                        Check out my code on GitHub or send me an email at{" "}
+                        <a
+                          href="mailto:dion.roger79@gmail.com"
+                          className="text-zinc-200 underline decoration-white/25 underline-offset-4 transition hover:text-white"
+                        >
+                          dion.roger79@gmail.com
+                        </a>
+                        .
                       </p>
                     </div>
 
@@ -662,7 +667,7 @@ export default function PortfolioShell() {
                         github.com/dionrojan
                       </a>
                       <a
-                        href="mailto:hello@example.com"
+                        href="mailto:dion.roger79@gmail.com"
                         className="inline-flex h-[46px] items-center justify-center gap-2 rounded-[15px] bg-[#242426] px-5 text-[14px] font-medium leading-none tracking-[-0.02em] text-[#fafafa] transition-[background-color,transform] duration-150 hover:bg-[#2e2e32] active:scale-[0.965]"
                       >
                         <Mail className="h-4 w-4" suppressHydrationWarning />
