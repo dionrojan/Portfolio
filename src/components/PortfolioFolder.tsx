@@ -185,9 +185,10 @@ export default function PortfolioFolder({
         rootRef.current.scale.setScalar(baseScale);
       }
 
-      // Front cover swings cleanly open
+      // Front cover swings cleanly open (~82 deg) without flipping upside-down, then hides behind the expanding sheet
       if (frontPivotRef.current) {
-        frontPivotRef.current.rotation.x = THREE.MathUtils.lerp(0.2, 1.85, eased);
+        frontPivotRef.current.rotation.x = THREE.MathUtils.lerp(0.2, 1.44, eased);
+        frontPivotRef.current.visible = expandT < 0.6;
       }
 
       // Sheet rises out of the folder pocket, then smoothly scales to the exact viewport aspect ratio

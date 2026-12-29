@@ -34,7 +34,7 @@ export default function FolderIntro({ onOpened }: FolderIntroProps) {
       className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden select-none"
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.1, ease: "linear" }}
     >
       {/* Top minimal chrome */}
       <div className="pointer-events-none absolute top-5 left-5 right-5 flex items-center justify-between text-xs font-mono tracking-wider text-zinc-500 sm:top-6 sm:left-6 sm:right-6">
