@@ -418,7 +418,7 @@ export default function PortfolioShell() {
         {/* Mobile bottom thumb-swipe indicator (md:hidden) matching portfolio's matte squircle & glass aesthetic */}
         {opened && (
           <div
-            className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-2 md:hidden"
+            className="fixed bottom-4 left-1/2 z-40 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center gap-2 md:hidden"
             aria-label="Section navigation"
           >
             <AnimatePresence>
@@ -428,9 +428,9 @@ export default function PortfolioShell() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
                   transition={{ duration: 0.35 }}
-                  className="pointer-events-none flex items-center gap-2 rounded-[13px] bg-[#16161a]/92 px-3 py-1.5 font-mono text-[10px] tracking-wide text-zinc-300 backdrop-blur-md"
+                  className="pointer-events-none flex items-center justify-center gap-2 whitespace-nowrap rounded-[13px] bg-[#16161a]/92 px-3 py-1.5 font-mono text-[10px] tracking-wide text-zinc-300 backdrop-blur-md"
                 >
-                  <span className="relative h-[2px] w-6 overflow-hidden rounded-full bg-white/15">
+                  <span className="relative h-[2px] w-6 shrink-0 overflow-hidden rounded-full bg-white/15">
                     <motion.span
                       className="absolute top-0 left-0 h-full w-2.5 rounded-full bg-white"
                       animate={{ x: [14, -4], opacity: [0.2, 1, 1, 0.2] }}
@@ -495,7 +495,7 @@ export default function PortfolioShell() {
               <button
                 type="button"
                 onClick={() => goToSection(section + 1, true)}
-                className="inline-flex h-[28px] items-center gap-1.5 rounded-[11px] bg-[#242426] px-2.5 font-mono text-[10px] font-medium leading-none tracking-[-0.01em] text-[#fafafa] transition-[background-color,transform] duration-150 hover:bg-[#2e2e32] active:scale-[0.965] cursor-pointer"
+                className="inline-flex h-[28px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[11px] bg-[#242426] px-2.5 font-mono text-[10px] font-medium leading-none tracking-[-0.01em] text-[#fafafa] transition-[background-color,transform] duration-150 hover:bg-[#2e2e32] active:scale-[0.965] cursor-pointer"
               >
                 <span>
                   {SECTIONS[(section + 1) % SECTIONS.length].id === 3
