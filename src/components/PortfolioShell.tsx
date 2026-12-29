@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowDownRight,
+  ArrowRight,
   ArrowUpRight,
   FolderOpen,
   Mail,
@@ -414,7 +415,7 @@ export default function PortfolioShell() {
           </div>
         )}
 
-        {/* Mobile bottom thumb-swipe indicator (md:hidden) */}
+        {/* Mobile bottom thumb-swipe indicator (md:hidden) matching portfolio's matte squircle & glass aesthetic */}
         {opened && (
           <div
             className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-2 md:hidden"
@@ -427,12 +428,12 @@ export default function PortfolioShell() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
                   transition={{ duration: 0.35 }}
-                  className="pointer-events-none flex items-center gap-2 rounded-full border border-white/10 bg-[#0d0d11]/85 px-3 py-1 font-mono text-[10px] tracking-wide text-zinc-300 backdrop-blur-md"
+                  className="pointer-events-none flex items-center gap-2 rounded-[13px] bg-[#16161a]/92 px-3 py-1.5 font-mono text-[10px] tracking-wide text-zinc-300 backdrop-blur-md"
                 >
-                  <span className="relative flex h-2 w-7 items-center rounded-full bg-white/10 px-0.5">
+                  <span className="relative h-[2px] w-6 overflow-hidden rounded-full bg-white/15">
                     <motion.span
-                      className="h-1.5 w-1.5 rounded-full bg-white"
-                      animate={{ x: [18, 0], opacity: [0.3, 1, 1, 0.2] }}
+                      className="absolute top-0 left-0 h-full w-2.5 rounded-full bg-white"
+                      animate={{ x: [14, -4], opacity: [0.2, 1, 1, 0.2] }}
                       transition={{
                         duration: 1.45,
                         repeat: Infinity,
@@ -441,17 +442,20 @@ export default function PortfolioShell() {
                     />
                   </span>
                   <span>
-                    Swipe or scroll for{" "}
-                    {SECTIONS[(section + 1) % SECTIONS.length].id === 3
-                      ? "Contact"
-                      : SECTIONS[(section + 1) % SECTIONS.length].label}
+                    Swipe or scroll{" "}
+                    <span className="text-zinc-500">·</span>{" "}
+                    <span className="text-zinc-100">
+                      {SECTIONS[(section + 1) % SECTIONS.length].id === 3
+                        ? "Contact"
+                        : SECTIONS[(section + 1) % SECTIONS.length].label}
+                    </span>
                   </span>
                 </motion.div>
               )}
             </AnimatePresence>
 
             <div
-              className="flex items-center gap-2.5 rounded-full border border-white/12 bg-[#0d0d11]/85 px-3 py-1.5 backdrop-blur-md"
+              className="flex items-center gap-2 rounded-[15px] border border-white/[0.08] bg-[#16161a]/92 p-1.5 pl-3 backdrop-blur-md"
               onTouchStart={(e) => {
                 if (e.touches.length !== 1) return;
                 swipeRef.current = {
@@ -472,35 +476,33 @@ export default function PortfolioShell() {
                 else goToSection(section - 1, false);
               }}
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 pr-1">
                 {SECTIONS.map((s) => (
                   <button
                     key={s.id}
                     type="button"
                     aria-label={`Go to ${s.label}`}
                     onClick={() => goToSection(s.id)}
-                    className={`rounded-full transition-all cursor-pointer ${
+                    className={`rounded-[1px] transition-all cursor-pointer ${
                       section === s.id
-                        ? "h-1.5 w-5 bg-white"
-                        : "h-1.5 w-1.5 bg-white/30"
+                        ? "h-1 w-4 bg-white"
+                        : "h-1 w-1.5 bg-white/25"
                     }`}
                   />
                 ))}
               </div>
 
-              <span className="h-3 w-px bg-white/12" />
-
               <button
                 type="button"
                 onClick={() => goToSection(section + 1, true)}
-                className="inline-flex items-center gap-1 font-mono text-[10px] text-zinc-300 transition hover:text-white active:scale-95 cursor-pointer"
+                className="inline-flex h-[28px] items-center gap-1.5 rounded-[11px] bg-[#242426] px-2.5 font-mono text-[10px] font-medium leading-none tracking-[-0.01em] text-[#fafafa] transition-[background-color,transform] duration-150 hover:bg-[#2e2e32] active:scale-[0.965] cursor-pointer"
               >
                 <span>
                   {SECTIONS[(section + 1) % SECTIONS.length].id === 3
                     ? "Contact"
                     : SECTIONS[(section + 1) % SECTIONS.length].label}
                 </span>
-                <ArrowUpRight className="h-3 w-3 rotate-45 text-zinc-400" suppressHydrationWarning />
+                <ArrowRight className="h-3 w-3 text-zinc-400" suppressHydrationWarning />
               </button>
             </div>
           </div>
