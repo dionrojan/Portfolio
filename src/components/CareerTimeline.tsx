@@ -484,6 +484,7 @@ export default function CareerTimeline() {
 
         <div
           ref={treeScrollRef}
+          data-tree-scroll="1"
           className="no-scrollbar max-h-[30vh] overflow-y-auto py-3 sm:max-h-[42vh] lg:max-h-[54vh]"
           style={{
             maskImage:

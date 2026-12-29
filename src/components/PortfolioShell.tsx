@@ -159,8 +159,15 @@ export default function PortfolioShell() {
   const [showLanyard, setShowLanyard] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isProjectsBusy, setIsProjectsBusy] = useState(false);
+  const [hasSwiped, setHasSwiped] = useState(false);
   const lockRef = useRef(false);
-  const swipeRef = useRef<{ x: number; y: number; ignored: boolean } | null>(null);
+  const swipeRef = useRef<{
+    x: number;
+    y: number;
+    ignored: boolean;
+    atTop: boolean;
+    atBottom: boolean;
+  } | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -188,6 +195,7 @@ export default function PortfolioShell() {
       const forward =
         explicitForward !== undefined ? explicitForward : wrapped > section;
       lockRef.current = true;
+      setHasSwiped(true);
       setIsTransitioning(true);
       setTransitionVec(getTransitionVector(section, wrapped, forward));
       setSection(wrapped);
@@ -406,29 +414,99 @@ export default function PortfolioShell() {
           </div>
         )}
 
-        {/* Mobile minimal bottom dot indicator (md:hidden — navigate via right-to-left swipe) */}
+        {/* Mobile bottom thumb-swipe indicator (md:hidden) */}
         {opened && (
           <div
-            className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-[#0d0d11]/80 px-3 py-2 backdrop-blur-md md:hidden"
+            className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-2 md:hidden"
             aria-label="Section navigation"
           >
-            {SECTIONS.map((s) => (
+            <AnimatePresence>
+              {!hasSwiped && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  transition={{ duration: 0.35 }}
+                  className="pointer-events-none flex items-center gap-2 rounded-full border border-white/10 bg-[#0d0d11]/85 px-3 py-1 font-mono text-[10px] tracking-wide text-zinc-300 backdrop-blur-md"
+                >
+                  <span className="relative flex h-2 w-7 items-center rounded-full bg-white/10 px-0.5">
+                    <motion.span
+                      className="h-1.5 w-1.5 rounded-full bg-white"
+                      animate={{ x: [18, 0], opacity: [0.3, 1, 1, 0.2] }}
+                      transition={{
+                        duration: 1.45,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  </span>
+                  <span>
+                    Swipe or scroll for{" "}
+                    {SECTIONS[(section + 1) % SECTIONS.length].id === 3
+                      ? "Contact"
+                      : SECTIONS[(section + 1) % SECTIONS.length].label}
+                  </span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div
+              className="flex items-center gap-2.5 rounded-full border border-white/12 bg-[#0d0d11]/85 px-3 py-1.5 backdrop-blur-md"
+              onTouchStart={(e) => {
+                if (e.touches.length !== 1) return;
+                swipeRef.current = {
+                  x: e.touches[0].clientX,
+                  y: e.touches[0].clientY,
+                  ignored: false,
+                  atTop: false,
+                  atBottom: false,
+                };
+              }}
+              onTouchEnd={(e) => {
+                const start = swipeRef.current;
+                swipeRef.current = null;
+                if (!start || e.changedTouches.length !== 1) return;
+                const dx = e.changedTouches[0].clientX - start.x;
+                if (Math.abs(dx) < 36) return;
+                if (dx < 0) goToSection(section + 1, true);
+                else goToSection(section - 1, false);
+              }}
+            >
+              <div className="flex items-center gap-2">
+                {SECTIONS.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-label={`Go to ${s.label}`}
+                    onClick={() => goToSection(s.id)}
+                    className={`rounded-full transition-all cursor-pointer ${
+                      section === s.id
+                        ? "h-1.5 w-5 bg-white"
+                        : "h-1.5 w-1.5 bg-white/30"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <span className="h-3 w-px bg-white/12" />
+
               <button
-                key={s.id}
                 type="button"
-                aria-label={`Go to ${s.label}`}
-                onClick={() => goToSection(s.id)}
-                className={`rounded-full transition-all cursor-pointer ${
-                  section === s.id
-                    ? "h-1.5 w-5 bg-white"
-                    : "h-1.5 w-1.5 bg-white/30"
-                }`}
-              />
-            ))}
+                onClick={() => goToSection(section + 1, true)}
+                className="inline-flex items-center gap-1 font-mono text-[10px] text-zinc-300 transition hover:text-white active:scale-95 cursor-pointer"
+              >
+                <span>
+                  {SECTIONS[(section + 1) % SECTIONS.length].id === 3
+                    ? "Contact"
+                    : SECTIONS[(section + 1) % SECTIONS.length].label}
+                </span>
+                <ArrowUpRight className="h-3 w-3 rotate-45 text-zinc-400" suppressHydrationWarning />
+              </button>
+            </div>
           </div>
         )}
 
-        {/* Full-viewport animated stage holding the 4 sections (with touch swipe on mobile) */}
+        {/* Full-viewport animated stage holding the 4 sections (horizontal swipe + vertical pull-at-edge on mobile) */}
         <div
           className="relative flex-1 overflow-hidden"
           onTouchStart={(e) => {
@@ -439,12 +517,20 @@ export default function PortfolioShell() {
             const target = e.target as HTMLElement | null;
             const ignored = Boolean(
               target?.closest(".circular-gallery") ||
+                target?.closest('[data-tree-scroll="1"]') ||
                 document.querySelector('[data-lanyard-grabbing="1"]')
             );
+            const scroller = e.currentTarget.querySelector("section");
+            const atTop = scroller ? scroller.scrollTop <= 6 : true;
+            const atBottom = scroller
+              ? scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 10
+              : true;
             swipeRef.current = {
               x: e.touches[0].clientX,
               y: e.touches[0].clientY,
               ignored,
+              atTop,
+              atBottom,
             };
           }}
           onTouchMove={() => {
@@ -465,11 +551,21 @@ export default function PortfolioShell() {
             if (document.querySelector('[data-lanyard-grabbing="1"]')) return;
             const dx = e.changedTouches[0].clientX - start.x;
             const dy = e.changedTouches[0].clientY - start.y;
-            if (Math.abs(dx) < 54 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
-            if (dx < 0) {
-              goToSection(section + 1, true);
-            } else {
-              goToSection(section - 1, false);
+
+            // Horizontal swipe anywhere on stage
+            if (Math.abs(dx) >= 54 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+              if (dx < 0) goToSection(section + 1, true);
+              else goToSection(section - 1, false);
+              return;
+            }
+
+            // Natural mobile vertical scroll-to-next when pulling at top/bottom edge
+            if (Math.abs(dy) >= 68 && Math.abs(dy) > Math.abs(dx) * 1.35) {
+              if (dy < 0 && start.atBottom) {
+                goToSection(section + 1, true);
+              } else if (dy > 0 && start.atTop) {
+                goToSection(section - 1, false);
+              }
             }
           }}
         >
